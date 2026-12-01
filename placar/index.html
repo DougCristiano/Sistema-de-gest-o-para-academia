@@ -69,19 +69,20 @@ header { display: flex; align-items: center; gap: 10px; min-width: 0; }
 }
 .tap:focus-visible { outline: 4px solid var(--fg); outline-offset: -10px; border-radius: 22px; }
 .score { font: 700 clamp(6rem, 30vmin, 16rem)/1 var(--display); font-variant-numeric: tabular-nums; }
-.plus-hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
+.plus-hint { position: absolute; bottom: 30px; left: 16px; text-align: left; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
 .name {
-  position: absolute; top: 12px; left: 14px; right: 80px; z-index: 1;
+  position: absolute; top: 12px; left: 14px; right: 14px; z-index: 1;
   font: 700 1rem var(--body); letter-spacing: .06em; text-transform: uppercase;
   color: inherit; background: transparent; border: 0; padding: 4px 2px; outline: none;
   user-select: text; -webkit-user-select: text; min-width: 0;
 }
 .minus {
-  position: absolute; top: 10px; right: 10px; z-index: 1;
-  width: 56px; height: 44px; border-radius: 12px; border: 2px solid currentColor;
-  background: transparent; color: inherit; font: 700 1.2rem var(--display); cursor: pointer; opacity: .7;
+  position: absolute; bottom: 12px; right: 12px; z-index: 1;
+  min-width: 84px; height: 56px; padding: 0 16px; border-radius: 14px; border: 0;
+  background: var(--fg); color: var(--bg); font: 700 1.5rem var(--display); cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,.2);
 }
-.minus:active { opacity: 1; }
+.minus:active { transform: scale(.94); }
 .team.flash { animation: flash .22s ease-out; }
 @keyframes flash { 40% { filter: brightness(1.18); transform: scale(.985); } }
 @media (prefers-reduced-motion: reduce) { .team.flash { animation: none; } .hbtn:active { transform: none; } }
