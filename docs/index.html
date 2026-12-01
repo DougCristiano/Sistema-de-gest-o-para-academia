@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Placar Huron</title>
+<title>Placar Huron Areia</title>
 <meta name="theme-color" content="#005a36">
-<meta name="description" content="Placar Huron para vôlei de praia, futevôlei e beach tennis.">
+<meta name="description" content="Placar Huron Areia para vôlei de praia, futevôlei e beach tennis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -233,6 +233,62 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall 2.4s linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
+/* ---------- Abertura ---------- */
+.intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  background: radial-gradient(130% 70% at 50% 105%, #f1e2c0 0%, #faf4e6 50%, #ffffff 85%) #ffffff;
+  animation: intro-out .5s ease-in 3.6s forwards; }
+.intro.gone { animation: intro-out .3s ease-in forwards; }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+.intro-in { display: grid; justify-items: center; gap: 18px; padding: 16px; }
+.intro-logo { width: min(64vw, 300px, 50vh); height: auto; overflow: visible; }
+.hz-navy, .hz-yel, .hz-grn, .hz-trees { transform-box: fill-box; transform-origin: center; }
+.intro .hz-navy { animation: serve-l 1.05s cubic-bezier(.3,.55,.45,1) .15s both; }
+.intro .hz-yel  { animation: serve-r 1.05s cubic-bezier(.3,.55,.45,1) .6s both; }
+.intro .hz-grn  { animation: drop 1.15s linear 1.05s both; }
+.intro .hz-trees { transform-origin: 50% 100%; animation: grow .6s cubic-bezier(.2,1.5,.4,1) 2.15s both; }
+@keyframes serve-l {
+  0% { transform: translate(-340px, 280px) rotate(-640deg) scale(.45); opacity: 0; }
+  8% { opacity: 1; }
+  55% { transform: translate(-120px, -170px) rotate(-260deg) scale(1.08); }
+  80% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  89% { transform: translate(0, -18px) rotate(8deg); }
+  100% { transform: none; }
+}
+@keyframes serve-r {
+  0% { transform: translate(340px, 280px) rotate(640deg) scale(.45); opacity: 0; }
+  8% { opacity: 1; }
+  55% { transform: translate(120px, -170px) rotate(260deg) scale(1.08); }
+  80% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  89% { transform: translate(0, -18px) rotate(-8deg); }
+  100% { transform: none; }
+}
+@keyframes drop {
+  0% { transform: translateY(-460px) rotate(200deg); opacity: 0; animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  6% { opacity: 1; }
+  55% { transform: translateY(0) rotate(0deg) scaleY(1); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+  60% { transform: translateY(4px) scale(1.04, .94); }
+  73% { transform: translateY(-40px) scale(1); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  86% { transform: translateY(0); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+  93% { transform: translateY(-10px); }
+  100% { transform: none; }
+}
+@keyframes grow { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.intro-name { text-align: center; color: var(--green); animation: rise .55s ease-out 2.5s both; }
+.intro-name b { display: block; font: 700 2.6rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.intro-name span { display: block; margin-top: 6px; font: 700 .85rem var(--body); letter-spacing: .32em; text-transform: uppercase; color: var(--navy); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.intro-skip { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; text-align: center;
+  font-size: .75rem; font-weight: 600; color: #5b6472; animation: rise .4s ease-out .8s both; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .intro-in { grid-auto-flow: column; align-items: center; gap: 28px; }
+  .intro-logo { width: min(40vw, 62vh); }
+  .intro-name { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro, .intro * { animation: none !important; }
+  .intro { animation: intro-out .4s ease-in 1.2s forwards !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .score.pop, .ring, .badge.hot, .card, .confetti i, .serve.pop { animation: none; }
   .ring, .confetti { display: none; }
@@ -252,10 +308,60 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+
+<div class="intro" id="intro" role="img" aria-label="Huron Areia">
+  <div class="intro-in">
+    <svg class="intro-logo" viewBox="0 0 245 235" aria-hidden="true">
+<defs>
+  <clipPath id="hz-cn"><circle cx="79" cy="164" r="66"/></clipPath>
+  <clipPath id="hz-cy"><circle cx="165" cy="163" r="67"/></clipPath>
+  <clipPath id="hz-cg"><circle cx="120" cy="98" r="67"/></clipPath>
+</defs>
+<g class="hz-navy">
+  <circle cx="79" cy="164" r="66" fill="#002385"/>
+  <g clip-path="url(#hz-cn)" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round">
+    <path d="M50 102 Q24 156 56 230"/>
+    <path d="M9 186 Q63 212 121 176"/>
+    <path d="M23 218 Q77 238 131 204"/>
+  </g>
+</g>
+<g class="hz-yel">
+  <circle cx="165" cy="163" r="70" fill="#ffffff"/>
+  <circle cx="165" cy="163" r="67" fill="#f4ab1c"/>
+  <g clip-path="url(#hz-cy)" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round">
+    <path d="M175 236 Q179 177 237 165"/>
+  </g>
+</g>
+<g class="hz-grn">
+  <circle cx="120" cy="98" r="78" fill="#ffffff"/>
+  <g clip-path="url(#hz-cg)" fill="#007546">
+    <polygon points="110,24 130,24 126,36 114,36"/>
+    <polygon points="62,76 68,50 89,37 93,64 75,75"/>
+    <polygon points="178,76 172,50 151,37 147,64 165,75"/>
+  </g>
+  <path d="M64.8 144.3 A72 72 0 1 1 175.2 144.3" fill="none" stroke="#007546" stroke-width="7.5"/>
+</g>
+<g class="hz-trees"><g transform="translate(0 10)">
+  <path d="M98 89 C93 81 81 83 81 92 C72 93 71 104 77 108 C71 114 77 124 86 121" fill="none" stroke="#f4ab1c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M142 89 C147 81 159 83 159 92 C168 93 169 104 163 108 C169 114 163 124 154 121" fill="none" stroke="#002385" stroke-width="4" stroke-linecap="round"/>
+  <line x1="99" y1="118" x2="99" y2="138" stroke="#a3642f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="141" y1="118" x2="141" y2="138" stroke="#a3642f" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#007546">
+    <circle cx="120" cy="92" r="16"/><circle cx="105" cy="103" r="13"/><circle cx="135" cy="103" r="13"/>
+    <circle cx="110" cy="116" r="11"/><circle cx="130" cy="116" r="11"/><circle cx="120" cy="113" r="13"/>
+  </g>
+  <line x1="120" y1="106" x2="120" y2="150" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <line x1="120" y1="106" x2="120" y2="150" stroke="#a3642f" stroke-width="5" stroke-linecap="round"/>
+</g></g></svg>
+    <div class="intro-name"><b>Huron Areia</b><span>Placar</span></div>
+  </div>
+  <span class="intro-skip">Toque para pular</span>
+</div>
+
 <div class="app" id="app">
   <header>
-    <button class="logo" id="home1" aria-label="Trocar modalidade"><img alt="Huron" src="logo.png"></button>
-    <button class="brand" id="home2" aria-label="Trocar modalidade"><b>Huron</b><span id="modeLabel">Placar</span></button>
+    <button class="logo" id="home1" aria-label="Trocar modalidade"><img alt="Huron Areia" src="logo.svg"></button>
+    <button class="brand" id="home2" aria-label="Trocar modalidade"><b>Huron Areia</b><span id="modeLabel">Placar</span></button>
     <button class="hbtn" id="undo">Desfazer</button>
     <button class="hbtn reset" id="reset">Reiniciar</button>
   </header>
@@ -291,8 +397,8 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
 <div class="screen" id="pick">
   <div class="screen-in">
     <div class="brandrow">
-      <img class="big-logo" alt="Huron" src="logo.png">
-      <div><h1>Placar Huron</h1><p class="lead">Escolha a modalidade.</p></div>
+      <img class="big-logo" alt="Huron Areia" src="logo.svg">
+      <div><h1>Huron Areia</h1><p class="lead">Placar · escolha a modalidade.</p></div>
     </div>
     <div class="picks">
       <button class="pick" data-mode="volei"><b>Vôlei de praia</b><span>Pontos corridos · padrão 21</span></button>
@@ -733,7 +839,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
   }
 
   // ---------- Imagem do resultado ----------
-  var logoImg = new Image(); logoImg.src = 'logo.png';
+  var logoImg = new Image(); logoImg.src = 'logo.svg';
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
@@ -750,11 +856,11 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#007546'); g.addColorStop(1, '#004d2e');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.fillStyle = '#fff'; rr(x, 80, 80, 150, 150, 34); x.fill();
-    try { x.drawImage(logoImg, 92, 92, 126, 126); } catch (e) {}
+    try { x.drawImage(logoImg, 90, 93, 130, 125); } catch (e) {}
     x.textBaseline = 'alphabetic';
-    x.fillStyle = '#fff'; x.font = '700 70px ' + OS; x.fillText('PLACAR HURON', 265, 158);
+    x.fillStyle = '#fff'; x.font = '700 70px ' + OS; x.fillText('HURON AREIA', 265, 158);
     x.globalAlpha = .85; x.font = '600 32px ' + IN;
-    x.fillText(MODES[rec.mode].name + ' · ' + fmtDate(rec.date).replace(' · ', ' às '), 267, 210); x.globalAlpha = 1;
+    x.fillText('Placar · ' + MODES[rec.mode].name + ' · ' + fmtDate(rec.date).replace(' · ', ' às '), 267, 210); x.globalAlpha = 1;
     x.fillStyle = '#f4ab1c'; x.font = '700 38px ' + IN; x.fillText('VITÓRIA DE', 80, 380);
     x.fillStyle = '#fff'; fitFont(x, rec.names[rec.winner].toUpperCase(), 700, 120, OS, W - 160);
     x.fillText(rec.names[rec.winner].toUpperCase(), 80, 510);
@@ -784,13 +890,13 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     try {
       var c = await drawCard(rec);
       var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
-      var file = new File([blob], 'placar-huron.png', { type: 'image/png' });
+      var file = new File([blob], 'placar-huron-areia.png', { type: 'image/png' });
       var text = 'Vitória de ' + rec.names[rec.winner] + ' · ' + rec.setHist.map(setText).join(', ');
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Placar Huron', text: text }); return; }
+        try { await navigator.share({ files: [file], title: 'Placar Huron Areia', text: text }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
       }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'placar-huron.png';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'placar-huron-areia.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
       toast('Imagem salva');
@@ -947,6 +1053,13 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
   if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
   else { $('voiceBtn').hidden = true; $('voiceCfg').closest('label').hidden = true; }
   showPick();
+
+  // Abertura: some sozinha; um toque pula.
+  var intro = $('intro');
+  function endIntro() { if (intro && intro.parentNode) intro.remove(); }
+  intro.addEventListener('click', function () { intro.classList.add('gone'); setTimeout(endIntro, 320); });
+  intro.addEventListener('animationend', function (e) { if (e.target === intro) endIntro(); });
+  setTimeout(endIntro, 4600);
 
   var lock = null;
   function wake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} }

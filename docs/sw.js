@@ -1,6 +1,6 @@
-// Placar Huron: funciona sem internet depois da primeira visita.
-const CACHE = 'placar-huron-v7';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo.png', 'icon-192.png', 'icon-512.png'];
+// Placar Huron Areia: funciona sem internet depois da primeira visita.
+const CACHE = 'placar-huron-areia-v8';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
