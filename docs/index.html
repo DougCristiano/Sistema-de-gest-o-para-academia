@@ -196,7 +196,10 @@ header { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .match { background: var(--white); color: var(--ink); border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
 .match-top { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green); }
 .match-top span:last-child { color: #5b6472; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.match .share-btn { justify-self: start; }
+.imgrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.imgrow .share-btn { flex: 1; justify-content: center; white-space: nowrap; }
+.share-btn.save { background: #e7ece9; color: var(--ink); }
+.card .share-btn.save { background: var(--navy); color: var(--white); }
 .empty { text-align: center; opacity: .85; padding: 30px 10px; background: rgba(0,0,0,.18); border-radius: 16px; line-height: 1.5; }
 table.res { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 table.res td { padding: 4px 0; font-weight: 600; }
@@ -311,6 +314,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 7c4 1 8 5 9 14M19 7c-4 1-8 5-9 14M3.5 13c5-2 12-2 17 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -515,7 +519,10 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     <h2 id="winTitle"></h2>
     <div id="winTable"></div>
     <span class="meta" id="winMeta"></span>
-    <button class="share-btn" id="winShare"><svg><use href="#i-share"/></svg>Compartilhar resultado</button>
+    <div class="imgrow">
+      <button class="share-btn" id="winShare"><svg><use href="#i-share"/></svg>Compartilhar</button>
+      <button class="share-btn save" id="winSave"><svg><use href="#i-save"/></svg>Salvar imagem</button>
+    </div>
     <div class="row">
       <button id="winUndo">Desfazer</button>
       <button class="again" id="winNew">Nova partida</button>
@@ -869,9 +876,10 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     $('clearHist').hidden = false;
     list.innerHTML = records.map(function (r, i) {
       return '<div class="match"><div class="match-top"><span>' + esc(MODES[r.mode].name) + '</span><span>' + fmtDate(r.date) + ' · ' + durWords(r.dur) + '</span></div>'
-        + resTable(r) + '<button class="share-btn" data-i="' + i + '"><svg><use href="#i-share"/></svg>Compartilhar</button></div>';
+        + resTable(r) + '<div class="imgrow"><button class="share-btn" data-i="' + i + '"><svg><use href="#i-share"/></svg>Compartilhar</button>'
+        + '<button class="share-btn save" data-i="' + i + '" data-save="1"><svg><use href="#i-save"/></svg>Salvar imagem</button></div></div>';
     }).join('');
-    list.querySelectorAll('.share-btn').forEach(function (b) { b.onclick = function () { shareRecord(records[+b.dataset.i], b); }; });
+    list.querySelectorAll('.share-btn').forEach(function (b) { b.onclick = function () { shareRecord(records[+b.dataset.i], b, !!b.dataset.save); }; });
   }
 
   // ---------- Imagem do resultado ----------
@@ -921,21 +929,21 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     x.fillText(info, 80, 1170);
     return c;
   }
-  async function shareRecord(rec, btn) {
+  async function shareRecord(rec, btn, saveOnly) {
     if (btn) btn.disabled = true;
     try {
       var c = await drawCard(rec);
       var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
       var file = new File([blob], 'placar-huron-areia.png', { type: 'image/png' });
       var text = 'Vitória de ' + rec.names[rec.winner] + ' · ' + rec.setHist.map(setText).join(', ');
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (!saveOnly && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: 'Placar Huron Areia', text: text }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'placar-huron-areia.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      toast('Imagem salva');
+      toast('Imagem salva em Downloads', '', 2200);
     } finally { if (btn) btn.disabled = false; }
   }
 
@@ -990,6 +998,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
   $('undo').onclick = undo; $('winUndo').onclick = undo;
   $('reset').onclick = restart; $('winNew').onclick = restart;
   $('winShare').onclick = function () { if (state && state.winner >= 0) shareRecord(recordFrom(state), $('winShare')); };
+  $('winSave').onclick = function () { if (state && state.winner >= 0) shareRecord(recordFrom(state), $('winSave'), true); };
   $('voiceBtn').onclick = function () { setVoice(!voiceOn); if (voiceOn) say('Placar falado ligado'); };
 
   // Tempo técnico
