@@ -117,9 +117,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .screen-in { max-width: 460px; margin: 0 auto; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px;
   padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-bottom, 0px));
   padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-.big-logo { width: 76px; height: 76px; border-radius: 18px; background: var(--white); padding: 6px; box-sizing: border-box; }
-.screen h1 { font: 700 2rem/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; margin: 2px 0 0; text-wrap: balance; }
-.screen p.lead { margin: 0 0 4px; opacity: .85; }
+.brandrow { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.big-logo { width: 64px; height: 64px; border-radius: 16px; background: var(--white); padding: 5px; box-sizing: border-box; flex: none; }
+.screen h1 { font: 700 1.9rem/1 var(--display); letter-spacing: .04em; text-transform: uppercase; margin: 0; white-space: nowrap; }
+.screen p.lead { margin: 4px 0 0; opacity: .85; }
 .picks { display: grid; gap: 10px; }
 .pick { display: grid; gap: 3px; text-align: left; border: 0; border-radius: 20px; padding: 18px 20px; cursor: pointer; background: var(--yellow); color: var(--ink); }
 .pick.navy { background: var(--navy); color: var(--white); }
@@ -129,8 +130,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .resume { background: none; border: 2px solid rgba(255,255,255,.5); color: var(--white); border-radius: 14px; padding: 13px; font-weight: 700; cursor: pointer; }
 
 .cfg-top { display: flex; align-items: center; gap: 10px; }
-.back { border: 0; background: rgba(255,255,255,.16); color: var(--white); border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
-.cfg-top h2 { margin: 0; font: 700 1.6rem var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.back { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--white); color: var(--green-deep); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.back:active { transform: scale(.92); }
+.cfg-head { flex: 1; min-width: 0; line-height: 1.05; }
+.cfg-head small { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.cfg-top h2 { margin: 0; font: 700 1.7rem var(--display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .fields { display: grid; gap: 10px; }
 .field { display: grid; gap: 6px; background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px 14px; }
 .field > label:not(.check), .field > .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
@@ -138,10 +144,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .names input { min-width: 0; border-radius: 10px; border: 0; padding: 12px; font-weight: 700; font-size: 1rem; }
 .names input.a { background: var(--yellow); color: var(--ink); }
 .names input.b { background: var(--navy); color: var(--white); }
-.target { display: flex; align-items: center; gap: 8px; }
-.target input { width: 90px; text-align: center; font: 700 1.8rem var(--display); border: 0; border-radius: 10px; padding: 6px; background: var(--white); color: var(--green-deep); -moz-appearance: textfield; }
+.target { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#fTarget > label:not(.check), #fTarget .lbl { text-align: center; }
+#fTarget .chips { justify-content: center; }
+#fTarget .check { justify-content: center; }
+#fTarget .err { text-align: center; }
+.target input { width: 96px; height: 52px; box-sizing: border-box; text-align: center; font: 700 1.8rem var(--display); border: 0; border-radius: 10px; padding: 6px; background: var(--white); color: var(--green-deep); -moz-appearance: textfield; }
 .target input::-webkit-inner-spin-button { -webkit-appearance: none; }
-.step { width: 48px; height: 48px; border-radius: 10px; border: 0; background: rgba(255,255,255,.16); color: var(--white); font: 700 1.5rem var(--display); cursor: pointer; }
+.step { width: 52px; height: 52px; border-radius: 10px; border: 0; background: rgba(255,255,255,.16); color: var(--white); font: 700 1.5rem var(--display); cursor: pointer; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips button { border: 0; border-radius: 99px; padding: 7px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; background: rgba(255,255,255,.14); color: var(--white); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -157,12 +167,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
   .field { padding: 10px 12px; }
   .names input { padding: 9px 12px; }
   .screen-in { max-width: 860px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
-  .big-logo { display: none; }
-  .screen h1 { font-size: 1.5rem; margin: 0; }
+  .big-logo { width: 48px; height: 48px; border-radius: 12px; padding: 4px; }
+  .screen h1 { font-size: 1.5rem; }
+  .brandrow { margin-bottom: 0; }
   .picks { grid-template-columns: repeat(3, 1fr); }
   .pick { padding: 14px 16px; }
-  .fields { grid-template-columns: 1fr 1fr; }
-  .field.wide { grid-column: 1 / -1; }
+  .fields { grid-template-columns: 1fr 1.25fr 1fr; align-items: stretch; }
+  .names { grid-template-columns: 1fr; }
+  .field { align-content: start; }
+  .go { padding: 12px; }
 }
 
 .win { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 16px; }
@@ -220,9 +233,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 <!-- Etapa 1: modalidade -->
 <div class="screen" id="pick">
   <div class="screen-in">
+    <div class="brandrow">
     <img class="big-logo" alt="Huron" src="data:image/png;base64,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">
-    <h1>Placar Huron</h1>
-    <p class="lead">Escolha a modalidade.</p>
+    <div><h1>Placar Huron</h1><p class="lead">Escolha a modalidade.</p></div>
+    </div>
     <div class="picks">
       <button class="pick" data-mode="volei"><b>Vôlei de praia</b><span>Pontos corridos · padrão 21</span></button>
       <button class="pick white" data-mode="fut"><b>Futevôlei</b><span>Pontos corridos · padrão 18</span></button>
@@ -236,8 +250,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 <div class="screen" id="cfg" hidden>
   <div class="screen-in">
     <div class="cfg-top">
-      <button class="back" id="back">← Voltar</button>
-      <h2 id="cfgTitle">Vôlei de praia</h2>
+      <button class="back" id="back" aria-label="Voltar para as modalidades"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="cfg-head"><small>Configurar partida</small><h2 id="cfgTitle">Vôlei de praia</h2></div>
     </div>
     <div class="fields">
       <div class="field wide">
