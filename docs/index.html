@@ -1,3 +1,11 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Placar Huron</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#005a36">
@@ -68,15 +76,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .score { font: 700 clamp(6rem, 30vmin, 16rem)/1 var(--display); font-variant-numeric: tabular-nums; display: inline-block; }
 .score.pop { animation: scorepop .35s cubic-bezier(.2,1.6,.4,1); }
 @keyframes scorepop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-.hint { position: absolute; bottom: 30px; left: 16px; right: 110px; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
+.hint { position: absolute; top: 46px; left: 16px; right: 16px; text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
 .name {
-  position: absolute; top: 12px; left: 14px; right: 14px; z-index: 1;
-  font: 700 1rem var(--body); letter-spacing: .06em; text-transform: uppercase;
+  position: absolute; top: 12px; left: 14px; right: 14px; z-index: 1; text-align: center;
+  font: 700 1.05rem var(--body); letter-spacing: .06em; text-transform: uppercase;
   color: inherit; background: transparent; border: 0; border-bottom: 2px dashed transparent; padding: 4px 2px; outline: none;
   user-select: text; -webkit-user-select: text; min-width: 0;
 }
 .name:focus { border-bottom-color: currentColor; }
-.has-tally .name { right: 130px; }
 .minus {
   position: absolute; bottom: 12px; right: 12px; z-index: 1;
   min-width: 84px; height: 56px; padding: 0 16px; border-radius: 14px; border: 0;
@@ -84,7 +91,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
   box-shadow: 0 3px 10px rgba(0,0,0,.2);
 }
 .minus:active { transform: scale(.94); }
-.tally { position: absolute; top: 10px; right: 12px; display: flex; gap: 6px; pointer-events: none; }
+.tally { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 6px; pointer-events: none; }
 .tally div { min-width: 52px; text-align: center; border-radius: 12px; padding: 4px 8px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
 .tally small { display: block; font: 700 .6rem var(--body); letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 .tally b { font: 700 1.6rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
@@ -192,6 +199,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
   .hbtn:active, .pick:active, .minus:active, .go:active { transform: none; }
 }
 </style>
+</head>
+<body>
 
 <div class="app" id="app">
   <header>
@@ -515,3 +524,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
   wake(); document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
 })();
 </script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
