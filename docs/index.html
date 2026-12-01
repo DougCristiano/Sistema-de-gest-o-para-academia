@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Placar Huron</title>
+<meta name="theme-color" content="#005a36">
+<meta name="description" content="Placar Huron para vôlei de praia, futevôlei e beach tennis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Placar Huron</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#005a36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@500;600;700&display=swap">
 <style>
 /* Layout: escolha da modalidade -> configuração -> placar (cabeçalho, faixa de status, dois painéis). Cores da logo Huron. */
@@ -26,16 +28,19 @@
 html, body { height: 100%; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; overflow: hidden; color: var(--white); font-family: var(--body);
+  margin: 0; overflow: hidden; color: var(--white); font-family: var(--body); font-size: 14px;
   background: linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%) var(--green-deep);
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   touch-action: manipulation;
 }
 button, input { font-family: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+
+/* ---------- Placar ---------- */
 .app {
   height: 100%; box-sizing: border-box; display: grid; gap: 10px;
   grid-template-rows: auto auto 1fr 1fr;
-  padding-block: 10px;
+  padding-block: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-bottom, 0px));
   padding-left: max(14px, env(safe-area-inset-left, 0px));
   padding-right: max(14px, env(safe-area-inset-right, 0px));
 }
@@ -55,14 +60,20 @@ header { display: flex; align-items: center; gap: 8px; min-width: 0; }
 }
 .hbtn.reset { background: var(--white); color: var(--green-deep); }
 .hbtn:disabled { opacity: .4; }
-.hbtn:active, .pick:active, .go:active { transform: scale(.96); }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+.hbtn:active, .pick:active, .go:active, .tool:active { transform: scale(.96); }
 
-.strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; font-size: .85rem; }
+.strip { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-height: 32px; font-size: .82rem; }
 .strip .sets { font-variant-numeric: tabular-nums; font-weight: 600; opacity: .9; }
-.badge { font: 700 .72rem var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; background: var(--white); color: var(--green-deep); }
+.badge { font: 700 .7rem var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; background: var(--white); color: var(--green-deep); white-space: nowrap; }
 .badge.hot { background: var(--yellow); color: var(--ink); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.clock { font: 600 .95rem var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; opacity: .9; display: flex; align-items: center; gap: 4px; }
+.tool { border: 0; border-radius: 10px; height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 5px; cursor: pointer;
+  background: rgba(255,255,255,.16); color: var(--white); font: 700 .78rem var(--body); }
+.tool[aria-pressed="true"] { background: var(--white); color: var(--green-deep); }
+.tool svg { width: 18px; height: 18px; }
+@media (max-width: 440px) { .tool .tl { display: none; } }
 
 .team {
   --bg: var(--yellow); --fg: var(--ink);
@@ -76,7 +87,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .score { font: 700 clamp(6rem, 30vmin, 16rem)/1 var(--display); font-variant-numeric: tabular-nums; display: inline-block; }
 .score.pop { animation: scorepop .35s cubic-bezier(.2,1.6,.4,1); }
 @keyframes scorepop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-.hint { position: absolute; top: 46px; left: 16px; right: 16px; text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
 .name {
   position: absolute; top: 12px; left: 14px; right: 14px; z-index: 1; text-align: center;
   font: 700 1.05rem var(--body); letter-spacing: .06em; text-transform: uppercase;
@@ -84,6 +94,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
   user-select: text; -webkit-user-select: text; min-width: 0;
 }
 .name:focus { border-bottom-color: currentColor; }
+.hint { position: absolute; top: 46px; left: 16px; right: 16px; text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
 .minus {
   position: absolute; bottom: 12px; right: 12px; z-index: 1;
   min-width: 84px; height: 56px; padding: 0 16px; border-radius: 14px; border: 0;
@@ -95,6 +106,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .tally div { min-width: 52px; text-align: center; border-radius: 12px; padding: 4px 8px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
 .tally small { display: block; font: 700 .6rem var(--body); letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 .tally b { font: 700 1.6rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.serve { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; pointer-events: none;
+  font: 700 .72rem var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 5px 11px 5px 7px; border-radius: 99px;
+  background: var(--fg); color: var(--bg); white-space: nowrap; }
+.serve svg { width: 16px; height: 16px; }
+.serve.pop { animation: servepop .4s cubic-bezier(.2,1.6,.4,1); }
+@keyframes servepop { from { transform: translateX(-50%) scale(.4); } to { transform: translateX(-50%) scale(1); } }
 
 /* Animação de ponto */
 .team.flash::after { content: ""; position: absolute; inset: 0; background: var(--fg); opacity: 0; animation: glow .4s ease-out; pointer-events: none; }
@@ -108,11 +125,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 @keyframes floatup { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
 .toast { position: fixed; left: 50%; top: 42%; z-index: 22; transform: translate(-50%, -50%); background: var(--white); color: var(--green-deep);
   font: 700 1.6rem var(--display); letter-spacing: .05em; text-transform: uppercase; padding: 14px 24px; border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: toast 1.6s ease-out forwards; pointer-events: none; text-align: center; max-width: 80vw; }
-@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: toast var(--dur, 1.6s) ease-out forwards; pointer-events: none; text-align: center; max-width: 80vw; }
+.toast.side { background: var(--yellow); color: var(--ink); font-size: 2rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.toast.side svg { width: 46px; height: 46px; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 20% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
-/* Telas de escolha e configuração */
-.screen { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%) var(--green-deep); user-select: none; }
+/* ---------- Telas ---------- */
+.screen { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%) var(--green-deep); }
 .screen-in { max-width: 460px; margin: 0 auto; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px;
   padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-bottom, 0px));
   padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
@@ -126,85 +145,116 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .pick.white { background: var(--white); color: var(--green-deep); }
 .pick b { font: 700 1.55rem var(--display); letter-spacing: .03em; text-transform: uppercase; }
 .pick span { font-size: .86rem; opacity: .85; }
-.resume { background: none; border: 2px solid rgba(255,255,255,.5); color: var(--white); border-radius: 14px; padding: 13px; font-weight: 700; cursor: pointer; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.links.one { grid-template-columns: 1fr; }
+.ghost { background: none; border: 2px solid rgba(255,255,255,.5); color: var(--white); border-radius: 14px; padding: 12px; font-weight: 700; cursor: pointer; font-size: .9rem; }
 
-.cfg-top { display: flex; align-items: center; gap: 10px; }
+.cfg-top { display: flex; align-items: center; gap: 12px; }
 .back { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
   background: var(--white); color: var(--green-deep); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
 .back:active { transform: scale(.92); }
 .cfg-head { flex: 1; min-width: 0; line-height: 1.05; }
 .cfg-head small { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 .cfg-top h2 { margin: 0; font: 700 1.7rem var(--display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 .fields { display: grid; gap: 10px; }
-.field { display: grid; gap: 6px; background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px 14px; }
-.field > label:not(.check), .field > .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.field { display: grid; gap: 8px; align-content: start; background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px 14px; }
+.lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; text-align: center; }
+.sub { font-size: .8rem; font-weight: 600; opacity: .85; text-align: center; }
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.field.wide > .lbl { text-align: center; }
 .names input { text-align: center; min-width: 0; border-radius: 10px; border: 0; padding: 12px; font-weight: 700; font-size: 1rem; }
 .names input.a { background: var(--yellow); color: var(--ink); }
 .names input.b { background: var(--navy); color: var(--white); }
-.target { display: flex; align-items: center; justify-content: center; gap: 10px; }
-#fTarget > label:not(.check), #fTarget .lbl { text-align: center; }
-#fTarget .chips { justify-content: center; }
-#fTarget .check { justify-content: center; }
-#fTarget .err { text-align: center; }
-.target input { width: 96px; height: 52px; box-sizing: border-box; text-align: center; font: 700 1.8rem var(--display); border: 0; border-radius: 10px; padding: 6px; background: var(--white); color: var(--green-deep); -moz-appearance: textfield; }
-.target input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.stepper input { width: 96px; height: 52px; box-sizing: border-box; text-align: center; font: 700 1.8rem var(--display); border: 0; border-radius: 10px; padding: 6px; background: var(--white); color: var(--green-deep); -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .step { width: 52px; height: 52px; border-radius: 10px; border: 0; background: rgba(255,255,255,.16); color: var(--white); font: 700 1.5rem var(--display); cursor: pointer; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.stepper.mini input { width: 70px; height: 42px; font-size: 1.4rem; }
+.stepper.mini .step { width: 42px; height: 42px; font-size: 1.2rem; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .chips button { border: 0; border-radius: 99px; padding: 7px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; background: rgba(255,255,255,.14); color: var(--white); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.seg button { border: 0; border-radius: 10px; padding: 11px 8px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.14); color: var(--white); }
+.seg button { border: 0; border-radius: 10px; padding: 11px 8px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.14); color: var(--white); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--white); color: var(--green-deep); }
-.check { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; cursor: pointer; }
-.check input { width: 22px; height: 22px; accent-color: var(--yellow); }
-.rules { font-size: .8rem; opacity: .8; margin: 0; line-height: 1.45; }
+.check { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: .92rem; cursor: pointer; text-align: left; }
+.check input { width: 22px; height: 22px; accent-color: var(--yellow); flex: none; }
+.rules { font-size: .8rem; opacity: .8; margin: 0; line-height: 1.45; text-align: center; }
+.sep { height: 1px; background: rgba(255,255,255,.14); margin: 2px 0; }
 .go { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 6px 20px rgba(0,0,0,.25); border: 0; border-radius: 16px; padding: 16px; font: 700 1.3rem var(--display); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; background: var(--yellow); color: var(--ink); }
-.err { color: var(--yellow); font-size: .8rem; font-weight: 600; margin: 0; }
+.err { color: var(--yellow); font-size: .8rem; font-weight: 600; margin: 0; text-align: center; }
+
+/* Histórico */
+.hist-list { display: grid; gap: 10px; }
+.match { background: var(--white); color: var(--ink); border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
+.match-top { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green); }
+.match-top span:last-child { color: #5b6472; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.match .share-btn { justify-self: start; }
+.empty { text-align: center; opacity: .85; padding: 30px 10px; background: rgba(0,0,0,.18); border-radius: 16px; line-height: 1.5; }
+table.res { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.res td { padding: 4px 0; font-weight: 600; }
+table.res td.n { text-align: left; max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+table.res td.s { text-align: center; font: 700 1.25rem var(--display); min-width: 34px; color: #8b93a1; }
+table.res td.s.w { color: var(--ink); }
+table.res tr.win td.n { font-weight: 800; }
+table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 700; cursor: pointer; background: var(--green); color: var(--white); font-size: .85rem; }
+.share-btn svg { width: 16px; height: 16px; }
 
 @media (orientation: landscape) and (max-height: 560px) {
-  .field { padding: 10px 12px; }
-  .names input { padding: 9px 12px; }
-  .screen-in { max-width: 860px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+  .screen-in { max-width: 900px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); gap: 10px; justify-content: flex-start; }
+  #pick .screen-in { justify-content: center; }
   .big-logo { width: 48px; height: 48px; border-radius: 12px; padding: 4px; }
   .screen h1 { font-size: 1.5rem; }
   .brandrow { margin-bottom: 0; }
   .picks { grid-template-columns: repeat(3, 1fr); }
   .pick { padding: 14px 16px; }
-  .fields { grid-template-columns: 1fr 1.25fr 1fr; align-items: stretch; }
+  .fields { grid-template-columns: repeat(3, 1fr); align-items: start; }
   .names { grid-template-columns: 1fr; }
-  .field { align-content: start; }
+  .field { padding: 10px 12px; }
+  .names input { padding: 9px 12px; }
   .go { padding: 12px; }
+  .hist-list { grid-template-columns: 1fr 1fr; }
 }
 
-.win { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 16px; }
-.win .card { background: var(--white); color: var(--ink); border-radius: 22px; padding: 26px 22px; width: min(340px, 100%); box-sizing: border-box; text-align: center; display: grid; gap: 12px; animation: toast-in .45s cubic-bezier(.2,1.5,.4,1); }
-@keyframes toast-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.win .trophy { font: 700 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
-.win h2 { margin: 0; font: 700 2rem/1.1 var(--display); text-transform: uppercase; color: var(--green); text-wrap: balance; }
-.win p { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
-.win .row { display: flex; gap: 8px; }
-.win .row button { flex: 1; border: 0; border-radius: 12px; padding: 13px; font-weight: 700; cursor: pointer; background: #e7ece9; color: var(--ink); }
-.win .row button.again { background: var(--green); color: var(--white); }
-.win .row button:focus-visible { outline: 3px solid var(--green); }
+/* Vitória, tempo técnico, confete */
+.overlay { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(0,0,0,.6); padding: 16px; overflow-y: auto; }
+.card { background: var(--white); color: var(--ink); border-radius: 22px; padding: 22px 20px; width: min(360px, 100%); box-sizing: border-box; text-align: center; display: grid; gap: 12px; animation: card-in .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes card-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.card .eyebrow { font: 700 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+.card h2 { margin: 0; font: 700 2rem/1.1 var(--display); text-transform: uppercase; color: var(--green); text-wrap: balance; overflow-wrap: anywhere; }
+.card .meta { font-size: .82rem; color: #5b6472; font-weight: 600; }
+.card .row { display: flex; gap: 8px; }
+.card .row button { flex: 1; border: 0; border-radius: 12px; padding: 13px; font-weight: 700; cursor: pointer; background: #e7ece9; color: var(--ink); }
+.card .row button.again { background: var(--green); color: var(--white); }
+.card .share-btn { justify-content: center; padding: 13px; font-size: .95rem; background: var(--yellow); color: var(--ink); }
+.card button:focus-visible { outline: 3px solid var(--green); }
+.card .big { font: 700 6rem/1 var(--display); color: var(--green); font-variant-numeric: tabular-nums; }
+.card.timeout.ending .big { color: #d9443a; }
 .confetti { position: fixed; inset: 0; z-index: 24; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall 2.4s linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .score.pop, .ring, .badge.hot, .win .card, .confetti i { animation: none; }
+  .score.pop, .ring, .badge.hot, .card, .confetti i, .serve.pop { animation: none; }
   .ring, .confetti { display: none; }
   .floater { animation: fadeonly .8s forwards; } @keyframes fadeonly { from { opacity: 1; } to { opacity: 0; } }
-  .hbtn:active, .pick:active, .minus:active, .go:active { transform: none; }
+  .hbtn:active, .pick:active, .minus:active, .go:active, .tool:active { transform: none; }
 }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 7c4 1 8 5 9 14M19 7c-4 1-8 5-9 14M3.5 13c5-2 12-2 17 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
 <div class="app" id="app">
   <header>
-    <button class="logo" id="home1" aria-label="Trocar modalidade"><img alt="Huron" src="data:image/png;base64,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"></button>
+    <button class="logo" id="home1" aria-label="Trocar modalidade"><img alt="Huron" src="logo.png"></button>
     <button class="brand" id="home2" aria-label="Trocar modalidade"><b>Huron</b><span id="modeLabel">Placar</span></button>
     <button class="hbtn" id="undo">Desfazer</button>
     <button class="hbtn reset" id="reset">Reiniciar</button>
@@ -213,20 +263,27 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
     <span class="badge" id="setBadge">Set 1</span>
     <span class="badge hot" id="flag" hidden></span>
     <span class="sets" id="setHist"></span>
+    <div class="tools">
+      <span class="clock" title="Tempo de jogo"><span id="clock">0:00</span></span>
+      <button class="tool" id="timeoutBtn" aria-label="Tempo técnico"><svg><use href="#i-clock"/></svg><span class="tl">Tempo</span></button>
+      <button class="tool" id="voiceBtn" aria-label="Falar o placar" aria-pressed="false"><svg><use href="#i-mute" id="voiceIcon"/></svg></button>
+    </div>
   </div>
   <section class="team a" data-t="0">
     <input class="name" id="name0" maxlength="18" aria-label="Nome do time 1" value="Time A">
+    <div class="hint" id="hint0"></div>
+    <div class="serve" id="serve0" hidden><svg><use href="#i-ball"/></svg>Saque</div>
     <div class="tally"><div id="setsBox0"><small>Sets</small><b id="sets0">0</b></div><div id="gamesBox0"><small>Games</small><b id="games0">0</b></div></div>
     <button class="minus" id="minus0" aria-label="Tirar 1 ponto do time 1">−1</button>
     <button class="tap" aria-label="Ponto para o time 1"><span class="score" id="score0">0</span></button>
-    <div class="hint" id="hint0"></div>
   </section>
   <section class="team b" data-t="1">
     <input class="name" id="name1" maxlength="18" aria-label="Nome do time 2" value="Time B">
+    <div class="hint" id="hint1"></div>
+    <div class="serve" id="serve1" hidden><svg><use href="#i-ball"/></svg>Saque</div>
     <div class="tally"><div id="setsBox1"><small>Sets</small><b id="sets1">0</b></div><div id="gamesBox1"><small>Games</small><b id="games1">0</b></div></div>
     <button class="minus" id="minus1" aria-label="Tirar 1 ponto do time 2">−1</button>
     <button class="tap" aria-label="Ponto para o time 2"><span class="score" id="score1">0</span></button>
-    <div class="hint" id="hint1"></div>
   </section>
 </div>
 
@@ -234,15 +291,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 <div class="screen" id="pick">
   <div class="screen-in">
     <div class="brandrow">
-    <img class="big-logo" alt="Huron" src="data:image/png;base64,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">
-    <div><h1>Placar Huron</h1><p class="lead">Escolha a modalidade.</p></div>
+      <img class="big-logo" alt="Huron" src="logo.png">
+      <div><h1>Placar Huron</h1><p class="lead">Escolha a modalidade.</p></div>
     </div>
     <div class="picks">
       <button class="pick" data-mode="volei"><b>Vôlei de praia</b><span>Pontos corridos · padrão 21</span></button>
       <button class="pick white" data-mode="fut"><b>Futevôlei</b><span>Pontos corridos · padrão 18</span></button>
       <button class="pick navy" data-mode="beach"><b>Beach Tennis</b><span>0, 15, 30, 40 e game</span></button>
     </div>
-    <button class="resume" id="resume" hidden>Continuar partida anterior</button>
+    <div class="links" id="links">
+      <button class="ghost" id="resume" hidden>Continuar partida</button>
+      <button class="ghost" id="openHist">Histórico de partidas</button>
+    </div>
   </div>
 </div>
 
@@ -254,47 +314,107 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
       <div class="cfg-head"><small>Configurar partida</small><h2 id="cfgTitle">Vôlei de praia</h2></div>
     </div>
     <div class="fields">
-      <div class="field wide">
+      <div class="field">
         <span class="lbl">Nomes dos times</span>
         <div class="names">
           <input class="a" id="cfgName0" maxlength="18" aria-label="Nome do time 1" value="Time A">
           <input class="b" id="cfgName1" maxlength="18" aria-label="Nome do time 2" value="Time B">
         </div>
+        <span class="lbl">Quem saca primeiro</span>
+        <div class="seg" id="srv">
+          <button data-s="0" aria-pressed="true">Time A</button>
+          <button data-s="1" aria-pressed="false">Time B</button>
+        </div>
       </div>
+
       <div class="field" id="fTarget">
-        <label for="target">Pontos para vencer o set</label>
-        <div class="target">
-          <button class="step" id="tMinus" aria-label="Menos 1 ponto">−</button>
+        <label class="lbl" for="target">Pontos para vencer o set</label>
+        <div class="stepper">
+          <button class="step" data-step="target" data-d="-1" aria-label="Menos 1 ponto">−</button>
           <input id="target" type="number" inputmode="numeric" min="1" max="99" value="21">
-          <button class="step" id="tPlus" aria-label="Mais 1 ponto">+</button>
+          <button class="step" data-step="target" data-d="1" aria-label="Mais 1 ponto">+</button>
         </div>
         <div class="chips" id="chips">
           <button data-v="10">10</button><button data-v="15">15</button><button data-v="18">18</button><button data-v="21">21</button><button data-v="25">25</button>
         </div>
         <label class="check"><input type="checkbox" id="by2"> Precisa de 2 pontos de diferença</label>
-        <p class="err" id="tErr" hidden>Digite um número de 1 a 99.</p>
+        <div class="sep"></div>
+        <label class="lbl" for="side">Avisar troca de lado a cada</label>
+        <div class="stepper mini">
+          <button class="step" data-step="side" data-d="-1" aria-label="Menos 1">−</button>
+          <input id="side" type="number" inputmode="numeric" min="0" max="50" value="7">
+          <button class="step" data-step="side" data-d="1" aria-label="Mais 1">+</button>
+        </div>
+        <span class="sub" id="sideHelp">pontos somados · 0 desliga o aviso</span>
       </div>
+
       <div class="field">
         <span class="lbl">Sets</span>
         <div class="seg" id="fmt">
           <button data-sets="1" aria-pressed="true">1 set</button>
           <button data-sets="3" aria-pressed="false">Melhor de 3</button>
         </div>
+        <div id="decBox" hidden>
+          <label class="lbl" for="dec">3º set até</label>
+          <div class="stepper mini" style="margin-top:8px">
+            <button class="step" data-step="dec" data-d="-1" aria-label="Menos 1 ponto">−</button>
+            <input id="dec" type="number" inputmode="numeric" min="1" max="99" value="15">
+            <button class="step" data-step="dec" data-d="1" aria-label="Mais 1 ponto">+</button>
+          </div>
+        </div>
+        <div id="stbBox" hidden>
+          <span class="lbl">3º set</span>
+          <div class="seg" id="third" style="margin-top:8px">
+            <button data-stb="0" aria-pressed="true">Set normal</button>
+            <button data-stb="1" aria-pressed="false">Super tie-break</button>
+          </div>
+        </div>
+        <div id="beachBox" hidden>
+          <label class="check"><input type="checkbox" id="adv"> Jogar com vantagem</label>
+        </div>
         <p class="rules" id="rules"></p>
+        <div class="sep"></div>
+        <label class="check"><input type="checkbox" id="voiceCfg"> Falar o placar em voz alta</label>
       </div>
     </div>
+    <p class="err" id="cfgErr" hidden></p>
     <button class="go" id="start">Começar</button>
   </div>
 </div>
 
-<div class="win" id="win" hidden>
+<!-- Histórico -->
+<div class="screen" id="hist" hidden>
+  <div class="screen-in" style="justify-content:flex-start">
+    <div class="cfg-top">
+      <button class="back" id="histBack" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="cfg-head"><small>Salvo neste celular</small><h2>Histórico</h2></div>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <button class="ghost" id="clearHist">Apagar histórico</button>
+  </div>
+</div>
+
+<div class="overlay" id="win" hidden>
   <div class="card">
-    <span class="trophy">Vitória de</span>
+    <span class="eyebrow">Vitória de</span>
     <h2 id="winTitle"></h2>
-    <p id="winScore"></p>
+    <div id="winTable"></div>
+    <span class="meta" id="winMeta"></span>
+    <button class="share-btn" id="winShare"><svg><use href="#i-share"/></svg>Compartilhar resultado</button>
     <div class="row">
       <button id="winUndo">Desfazer</button>
       <button class="again" id="winNew">Nova partida</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="to" hidden>
+  <div class="card timeout" id="toCard">
+    <span class="eyebrow" style="color:var(--green)">Tempo técnico</span>
+    <div class="big" id="toNum">30</div>
+    <div class="row">
+      <button id="toAdd">+30 s</button>
+      <button class="again" id="toEnd">Voltar ao jogo</button>
     </div>
   </div>
 </div>
@@ -302,109 +422,256 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 
 <script>
 (function () {
-  var KEY = 'placar-huron-v3';
+  'use strict';
+  var KEY = 'placar-huron-v4', HKEY = 'placar-huron-historico';
   var LABELS = ['0', '15', '30', '40'];
+  var WORDS = ['zero', 'quinze', 'trinta', 'quarenta'];
   var MODES = {
-    volei: { name: 'Vôlei de praia', target: 21 },
-    fut:   { name: 'Futevôlei', target: 18 },
+    volei: { name: 'Vôlei de praia', target: 21, dec: 15, side: 7 },
+    fut:   { name: 'Futevôlei', target: 18, dec: 18, side: 0 },
     beach: { name: 'Beach Tennis' }
   };
   var $ = function (id) { return document.getElementById(id); };
   var teams = document.querySelectorAll('.team');
   var names = ['Time A', 'Time B'];
-  var state = null, history = [];
-  var cfg = { mode: 'volei', bestOf: 1, target: 21, by2: false };
-  var prefs = {}; // último alvo usado por modalidade
+  var state = null, history = [], prefs = {}, voiceOn = false, records = [];
+  var cfg = {};
 
-  try {
-    var raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw) { state = raw.state || null; names = raw.names || names; history = raw.history || []; prefs = raw.prefs || {}; }
-  } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ state: state, names: names, history: history.slice(-300), prefs: prefs })); } catch (e) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var raw = load(KEY);
+  if (raw) { state = raw.state || null; names = raw.names || names; history = raw.history || []; prefs = raw.prefs || {}; voiceOn = !!raw.voiceOn; }
+  records = load(HKEY) || [];
+  function save() { store(KEY, { state: state, names: names, history: history.slice(-300), prefs: prefs, voiceOn: voiceOn }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function other(t) { return 1 - t; }
+  function now() { return Date.now(); }
 
   function fresh(c) {
-    return { mode: c.mode, bestOf: c.bestOf, target: c.target || 0, by2: !!c.by2,
-      scores: [0, 0], points: [0, 0], games: [0, 0], sets: [0, 0], setHist: [], tiebreak: false, winner: -1 };
+    return {
+      id: now().toString(36) + Math.random().toString(36).slice(2, 6),
+      mode: c.mode, bestOf: c.bestOf, target: c.target || 0, dec: c.dec || 0, by2: !!c.by2, side: c.side || 0,
+      adv: !!c.adv, stb: !!c.stb, first: c.first || 0,
+      scores: [0, 0], points: [0, 0], games: [0, 0], sets: [0, 0], setHist: [],
+      tiebreak: '', server: c.first || 0, tbFirst: 0, winner: -1, startedAt: 0, endedAt: 0
+    };
   }
   function needed(s) { return Math.ceil(s.bestOf / 2); }
+  function deciding(s) { return s.bestOf === 3 && s.setHist.length === 2; }
 
-  // ---- Regras: vôlei / futevôlei ----
-  function wonRally(s, a, b) { return a >= s.target && (!s.by2 || a - b >= 2); }
-  // ---- Regras: beach tennis (sem vantagem, set a 6 com 2 de diferença, tie-break a 7 no 6-6) ----
-  function beachPoint(s, t) {
-    var o = 1 - t; s.points[t]++;
-    if (s.tiebreak) { if (s.points[t] >= 7 && s.points[t] - s.points[o] >= 2) return winGame(s, t); }
-    else if (s.points[t] >= 4) return winGame(s, t);
-    return '';
-  }
-  function winGame(s, t) {
-    var o = 1 - t, wasTb = s.tiebreak;
-    s.games[t]++; s.points = [0, 0]; s.tiebreak = false;
-    if (wasTb || (s.games[t] >= 6 && s.games[t] - s.games[o] >= 2)) return winSet(s, t, s.games);
-    if (s.games[0] === 6 && s.games[1] === 6) s.tiebreak = true;
-    return 'game';
-  }
-  function winSet(s, t, line) {
-    s.setHist.push(line.slice()); s.sets[t]++;
-    s.games = [0, 0]; s.scores = [0, 0]; s.points = [0, 0];
-    if (s.sets[t] >= needed(s)) { s.winner = t; return 'match'; }
+  // ---------- Regras ----------
+  function winSet(s, t, line, kind) {
+    s.setHist.push([line[0], line[1], kind || '']);
+    s.sets[t]++; s.games = [0, 0]; s.scores = [0, 0]; s.points = [0, 0]; s.tiebreak = '';
+    if (s.sets[t] >= needed(s)) { s.winner = t; s.endedAt = now(); return 'match'; }
+    if (s.mode !== 'beach') {
+      // Vôlei/futevôlei: o saque inicial alterna a cada set.
+      s.server = s.setHist.length % 2 === 0 ? s.first : other(s.first);
+    } else if (deciding(s) && s.stb) {
+      s.tiebreak = 'stb'; s.tbFirst = s.server;
+    }
     return 'set';
   }
+  // Vôlei de praia / futevôlei: quem faz o ponto saca.
   function rallyPoint(s, t) {
-    s.scores[t]++;
-    if (wonRally(s, s.scores[t], s.scores[1 - t])) return winSet(s, t, s.scores);
-    return '';
+    var ev = { kind: '', side: false }, o = other(t);
+    s.scores[t]++; s.server = t;
+    var tgt = deciding(s) ? s.dec : s.target;
+    if (s.scores[t] >= tgt && (!s.by2 || s.scores[t] - s.scores[o] >= 2)) {
+      ev.kind = winSet(s, t, s.scores);
+      return ev;
+    }
+    if (s.side > 0) {
+      var every = deciding(s) ? Math.max(1, Math.round(s.side * s.dec / s.target)) : s.side;
+      if ((s.scores[0] + s.scores[1]) % every === 0) ev.side = true;
+    }
+    return ev;
   }
-  // Ponto de set / partida: se o time fizer o próximo ponto, fecha o set?
+  // Beach tennis: 0-15-30-40, ponto decisivo no 40-40 (ou vantagem), set a 6 com 2 de diferença, tie-break a 7 no 6-6.
+  function beachPoint(s, t) {
+    var ev = { kind: '', side: false }, o = other(t);
+    s.points[t]++;
+    if (s.tiebreak) {
+      var lim = s.tiebreak === 'stb' ? 10 : 7;
+      if (s.points[t] >= lim && s.points[t] - s.points[o] >= 2) return winGame(s, t);
+      if ((s.points[0] + s.points[1]) % 6 === 0) ev.side = true;
+      return ev;
+    }
+    if (s.adv) {
+      if (s.points[t] >= 4 && s.points[t] - s.points[o] >= 2) return winGame(s, t);
+      if (s.points[0] >= 4 && s.points[1] >= 4) { s.points[0]--; s.points[1]--; }
+      return ev;
+    }
+    if (s.points[t] >= 4) return winGame(s, t);
+    return ev;
+  }
+  function winGame(s, t) {
+    var ev = { kind: '', side: false }, o = other(t);
+    if (s.tiebreak === 'stb') { ev.kind = winSet(s, t, s.points, 'stb'); return ev; }
+    var wasTb = s.tiebreak === 'tb';
+    s.games[t]++; s.points = [0, 0]; s.tiebreak = '';
+    // Saque troca a cada game. Depois do tie-break, saca quem recebeu primeiro nele.
+    s.server = wasTb ? other(s.tbFirst) : other(s.server);
+    if (wasTb || (s.games[t] >= 6 && s.games[t] - s.games[o] >= 2)) {
+      var total = s.games[0] + s.games[1];
+      ev.kind = winSet(s, t, s.games, wasTb ? 'tb' : '');
+      ev.side = ev.kind !== 'match' && total % 2 === 1;
+      return ev;
+    }
+    if (s.games[0] === 6 && s.games[1] === 6) { s.tiebreak = 'tb'; s.tbFirst = s.server; }
+    ev.kind = 'game';
+    ev.side = (s.games[0] + s.games[1]) % 2 === 1;
+    return ev;
+  }
+  function playPoint(s, t) { return s.mode === 'beach' ? beachPoint(s, t) : rallyPoint(s, t); }
+  function serverNow(s) {
+    if (s.mode === 'beach' && s.tiebreak) {
+      var n = s.points[0] + s.points[1];
+      return Math.floor((n + 1) / 2) % 2 === 0 ? s.tbFirst : other(s.tbFirst);
+    }
+    return s.server;
+  }
   function pressure(s) {
     if (s.winner >= 0) return '';
+    var res = '';
     for (var t = 0; t < 2; t++) {
-      var c = clone(s), r = s.mode === 'beach' ? beachPoint(c, t) : rallyPoint(c, t);
-      if (r === 'match') return 'Ponto de partida';
-      if (r === 'set') return 'Ponto de set';
+      var k = playPoint(clone(s), t).kind;
+      if (k === 'match') return 'Ponto de partida';
+      if (k === 'set') res = 'Ponto de set';
+    }
+    return res;
+  }
+  function beachLabels(s) {
+    if (s.tiebreak) return [String(s.points[0]), String(s.points[1])];
+    var p = s.points;
+    if (s.adv && p[0] >= 3 && p[1] >= 3) {
+      if (p[0] === p[1]) return ['40', '40'];
+      return p[0] > p[1] ? ['AD', '40'] : ['40', 'AD'];
+    }
+    return [LABELS[Math.min(p[0], 3)], LABELS[Math.min(p[1], 3)]];
+  }
+  function stateFlag(s) {
+    if (s.mode !== 'beach') return '';
+    if (s.tiebreak === 'stb') return 'Super tie-break';
+    if (s.tiebreak) return 'Tie-break';
+    var p = s.points;
+    if (p[0] >= 3 && p[1] >= 3) {
+      if (!s.adv) return 'Ponto decisivo';
+      return p[0] === p[1] ? 'Iguais' : 'Vantagem';
     }
     return '';
   }
 
-  function hist(s) { return s.setHist.map(function (g) { return g[0] + '-' + g[1]; }).join(', '); }
+  // ---------- Formatação ----------
+  function setText(g) { return g[2] === 'stb' ? '[' + g[0] + '-' + g[1] + ']' : g[0] + '-' + g[1]; }
+  function fmtDur(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+  }
+  function durWords(ms) { var m = Math.round(ms / 60000); return m < 1 ? 'menos de 1 min' : m + ' min'; }
+  function modeLine(s) {
+    var m = MODES[s.mode].name, f = s.bestOf > 1 ? 'melhor de 3' : '1 set';
+    return s.mode === 'beach' ? m + ' · ' + f : m + ' · ' + s.target + ' pts · ' + f;
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function resTable(rec) {
+    var h = '<table class="res">';
+    for (var t = 0; t < 2; t++) {
+      h += '<tr' + (rec.winner === t ? ' class="win"' : '') + '><td class="n">' + esc(rec.names[t]) + '</td>';
+      rec.setHist.forEach(function (g) { h += '<td class="s' + (g[t] > g[1 - t] ? ' w' : '') + '">' + g[t] + '</td>'; });
+      h += '</tr>';
+    }
+    return h + '</table>';
+  }
+
+  // ---------- Render ----------
+  var lastServer = -1;
   function render() {
     if (!state) return;
-    var beach = state.mode === 'beach', multi = state.bestOf > 1;
-    document.body.classList.toggle('beach', beach);
-    $('modeLabel').textContent = MODES[state.mode].name + (beach ? '' : ' · ' + state.target + ' pts') + ' · ' + (multi ? 'melhor de 3' : '1 set');
+    var s = state, beach = s.mode === 'beach', multi = s.bestOf > 1;
+    $('modeLabel').textContent = modeLine(s);
+    var labels = beach ? beachLabels(s) : null, srv = serverNow(s), started = s.startedAt > 0;
     for (var i = 0; i < 2; i++) {
       var n = $('name' + i); if (document.activeElement !== n) n.value = names[i];
-      var showTally = beach || multi;
-      teams[i].classList.toggle('has-tally', showTally);
-      teams[i].querySelector('.tally').hidden = !showTally;
+      teams[i].querySelector('.tally').hidden = !(beach || multi);
       $('setsBox' + i).hidden = !multi;
       $('gamesBox' + i).hidden = !beach;
       $('minus' + i).hidden = beach;
       $('hint' + i).textContent = beach ? 'Toque para marcar o ponto' : 'Toque para +1';
-      $('score' + i).textContent = beach ? (state.tiebreak ? state.points[i] : LABELS[state.points[i]]) : state.scores[i];
-      $('games' + i).textContent = state.games[i];
-      $('sets' + i).textContent = state.sets[i];
+      $('hint' + i).hidden = started || srv === i;
+      $('score' + i).textContent = beach ? labels[i] : s.scores[i];
+      $('games' + i).textContent = s.games[i];
+      $('sets' + i).textContent = s.sets[i];
+      var sv = $('serve' + i);
+      sv.hidden = s.winner >= 0 || srv !== i;
+      if (!sv.hidden && lastServer !== i) { sv.classList.remove('pop'); void sv.offsetWidth; sv.classList.add('pop'); }
     }
-    var setNo = state.winner >= 0 ? state.setHist.length : Math.min(state.setHist.length + 1, state.bestOf);
-    $('setBadge').textContent = multi ? 'Set ' + setNo + ' de 3' : (beach ? 'Set único' : 'Até ' + state.target + (state.by2 ? ' · 2 de dif.' : ''));
-    if (multi && !beach) $('setBadge').textContent += ' · até ' + state.target;
-    var flag = pressure(state);
-    if (!flag && beach) flag = state.tiebreak ? 'Tie-break' : (state.points[0] === 3 && state.points[1] === 3 ? 'Ponto decisivo' : '');
-    if (beach && state.tiebreak && flag && flag !== 'Tie-break') flag = 'Tie-break · ' + flag;
+    lastServer = s.winner >= 0 ? -1 : srv;
+    var setNo = s.winner >= 0 ? s.setHist.length : Math.min(s.setHist.length + 1, s.bestOf);
+    var badge = multi ? 'Set ' + setNo + ' de 3' : (beach ? 'Set único' : 'Set único');
+    if (!beach && s.winner < 0) badge += ' · até ' + (deciding(s) ? s.dec : s.target);
+    $('setBadge').textContent = badge;
+    var f1 = stateFlag(s), f2 = pressure(s);
+    var flag = f1 && f2 ? f1 + ' · ' + f2 : (f1 || f2);
     $('flag').textContent = flag; $('flag').hidden = !flag;
-    $('setHist').textContent = state.setHist.length ? 'Sets: ' + hist(state) : '';
+    $('setHist').textContent = s.setHist.length ? 'Sets: ' + s.setHist.map(setText).join(', ') : '';
     $('undo').disabled = !history.length;
-    if (state.winner >= 0) {
-      $('winTitle').textContent = names[state.winner] || 'Time';
-      $('winScore').textContent = (multi ? 'Sets: ' : 'Placar: ') + hist(state);
+    if (s.winner >= 0) {
+      var rec = recordFrom(s);
+      $('winTitle').textContent = names[s.winner] || 'Time';
+      $('winTable').innerHTML = resTable(rec);
+      $('winMeta').textContent = modeLine(s) + ' · ' + durWords(rec.dur);
       $('win').hidden = false;
     } else $('win').hidden = true;
+    tick(); save();
+  }
+  function tick() {
+    if (!state) return;
+    var ms = state.startedAt ? (state.endedAt || now()) - state.startedAt : 0;
+    $('clock').textContent = fmtDur(ms);
+  }
+  setInterval(tick, 1000);
+
+  // ---------- Voz ----------
+  function say(text) {
+    if (!voiceOn || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR'; u.rate = 1.05;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^pt(-|_)BR/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function setVoice(on) {
+    voiceOn = on;
+    $('voiceBtn').setAttribute('aria-pressed', String(on));
+    $('voiceIcon').setAttribute('href', on ? '#i-sound' : '#i-mute');
+    $('voiceCfg').checked = on;
     save();
   }
+  function callout(s, t, ev) {
+    var o = other(t), txt;
+    if (ev.kind === 'match') return 'Fim de jogo. Vitória de ' + names[t];
+    if (ev.kind === 'set') txt = 'Set para ' + names[t] + '. Sets, ' + s.sets[t] + ' a ' + s.sets[o];
+    else if (ev.kind === 'game') txt = 'Game ' + names[t] + '. ' + s.games[t] + ' a ' + s.games[o];
+    else if (s.mode === 'beach') {
+      var sv = serverNow(s), a = s.points[sv], b = s.points[other(sv)];
+      if (s.tiebreak) txt = a + ' a ' + b;
+      else if (a >= 3 && b >= 3) txt = !s.adv ? 'Quarenta iguais' : (a === b ? 'Iguais' : 'Vantagem ' + names[s.points[0] > s.points[1] ? 0 : 1]);
+      else if (a === b) txt = WORDS[a] + ' iguais';
+      else txt = WORDS[a] + ' a ' + WORDS[b];
+    } else txt = s.scores[t] + ' a ' + s.scores[o];
+    var f = stateFlag(s) === 'Ponto decisivo' ? 'Ponto decisivo' : '', p = pressure(s);
+    if (f) txt += '. ' + f;
+    if (p) txt += '. ' + p;
+    if (ev.side) txt += '. Troca de lado';
+    return txt;
+  }
 
-  // ---- Animações ----
-  function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms || 15); } catch (e) {} }
+  // ---------- Animações ----------
+  function buzz(p) { try { navigator.vibrate && navigator.vibrate(p || 15); } catch (e) {} }
   function burst(t, x, y, text, big) {
     var team = teams[t], r = team.getBoundingClientRect();
     if (x == null) { x = r.width / 2; y = r.height / 2; } else { x -= r.left; y -= r.top; }
@@ -416,9 +683,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
     team.classList.remove('flash'); void team.offsetWidth; team.classList.add('flash');
     var sc = $('score' + t); sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop');
   }
-  function toast(text) {
-    var el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
-    document.body.appendChild(el); setTimeout(function () { el.remove(); }, 1700);
+  function toast(text, cls, dur) {
+    var el = document.createElement('div'); el.className = 'toast' + (cls ? ' ' + cls : '');
+    if (cls === 'side') el.innerHTML = '<svg><use href="#i-swap"/></svg>' + esc(text); else el.textContent = text;
+    el.style.setProperty('--dur', (dur || 1600) + 'ms');
+    document.body.appendChild(el); setTimeout(function () { el.remove(); }, (dur || 1600) + 100);
   }
   function confetti() {
     var box = $('confetti'), colors = ['#f4ab1c', '#007546', '#002385', '#ffffff'];
@@ -433,97 +702,260 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
     }
     setTimeout(function () { box.innerHTML = ''; }, 4000);
   }
+  function clearFx() { $('confetti').innerHTML = ''; document.querySelectorAll('.toast').forEach(function (e) { e.remove(); }); }
 
+  // ---------- Histórico ----------
+  function recordFrom(s) {
+    return { id: s.id, date: s.endedAt || now(), mode: s.mode, bestOf: s.bestOf, target: s.target,
+      names: names.slice(), setHist: clone(s.setHist), winner: s.winner, dur: s.startedAt ? (s.endedAt || now()) - s.startedAt : 0 };
+  }
+  function saveRecord(s) {
+    records = records.filter(function (r) { return r.id !== s.id; });
+    records.unshift(recordFrom(s)); records = records.slice(0, 50); store(HKEY, records);
+  }
+  function dropRecord(id) { records = records.filter(function (r) { return r.id !== id; }); store(HKEY, records); }
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function renderHist() {
+    var list = $('histList');
+    if (!records.length) {
+      list.innerHTML = '<div class="empty">Nenhuma partida terminada ainda.<br>Quando um jogo acabar, ele aparece aqui.</div>';
+      $('clearHist').hidden = true; return;
+    }
+    $('clearHist').hidden = false;
+    list.innerHTML = records.map(function (r, i) {
+      return '<div class="match"><div class="match-top"><span>' + esc(MODES[r.mode].name) + '</span><span>' + fmtDate(r.date) + ' · ' + durWords(r.dur) + '</span></div>'
+        + resTable(r) + '<button class="share-btn" data-i="' + i + '"><svg><use href="#i-share"/></svg>Compartilhar</button></div>';
+    }).join('');
+    list.querySelectorAll('.share-btn').forEach(function (b) { b.onclick = function () { shareRecord(records[+b.dataset.i], b); }; });
+  }
+
+  // ---------- Imagem do resultado ----------
+  var logoImg = new Image(); logoImg.src = 'logo.png';
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function fitFont(ctx, text, weight, size, family, maxW) {
+    do { ctx.font = weight + ' ' + size + 'px ' + family; size -= 4; } while (ctx.measureText(text).width > maxW && size > 20);
+  }
+  async function drawCard(rec) {
+    try { await Promise.all([document.fonts.load('700 80px Oswald'), document.fonts.load('700 40px Inter')]); } catch (e) {}
+    try { if (!logoImg.complete) await logoImg.decode(); } catch (e) {}
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var OS = 'Oswald, "Arial Narrow", Impact, sans-serif', IN = 'Inter, system-ui, sans-serif';
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#007546'); g.addColorStop(1, '#004d2e');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff'; rr(x, 80, 80, 150, 150, 34); x.fill();
+    try { x.drawImage(logoImg, 92, 92, 126, 126); } catch (e) {}
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = '#fff'; x.font = '700 70px ' + OS; x.fillText('PLACAR HURON', 265, 158);
+    x.globalAlpha = .85; x.font = '600 32px ' + IN;
+    x.fillText(MODES[rec.mode].name + ' · ' + fmtDate(rec.date).replace(' · ', ' às '), 267, 210); x.globalAlpha = 1;
+    x.fillStyle = '#f4ab1c'; x.font = '700 38px ' + IN; x.fillText('VITÓRIA DE', 80, 380);
+    x.fillStyle = '#fff'; fitFont(x, rec.names[rec.winner].toUpperCase(), 700, 120, OS, W - 160);
+    x.fillText(rec.names[rec.winner].toUpperCase(), 80, 510);
+    var cols = rec.setHist.length, colW = 120, right = W - 120;
+    for (var t = 0; t < 2; t++) {
+      var y = 600 + t * 230, bg = t === 0 ? '#f4ab1c' : '#002385', fg = t === 0 ? '#0f1a2e' : '#ffffff';
+      x.fillStyle = bg; rr(x, 80, y, W - 160, 200, 34); x.fill();
+      x.fillStyle = fg;
+      var nameMax = W - 160 - 80 - cols * colW - 30;
+      fitFont(x, rec.names[t], 700, 50, IN, nameMax);
+      x.fillText(rec.names[t], 120, y + 90);
+      x.globalAlpha = .75; x.font = '700 26px ' + IN; x.fillText(rec.winner === t ? 'VENCEDOR' : ' ', 122, y + 140); x.globalAlpha = 1;
+      for (var k = 0; k < cols; k++) {
+        var sg = rec.setHist[k], cx = right - (cols - 1 - k) * colW - colW / 2;
+        x.globalAlpha = sg[t] > sg[1 - t] ? 1 : .5;
+        x.font = '700 96px ' + OS; x.textAlign = 'center'; x.fillText(String(sg[t]), cx, y + 135); x.textAlign = 'left';
+        x.globalAlpha = 1;
+      }
+    }
+    x.fillStyle = '#fff'; x.globalAlpha = .85; x.font = '600 32px ' + IN;
+    var info = (rec.bestOf > 1 ? 'Melhor de 3 sets' : '1 set') + (rec.dur ? ' · ' + durWords(rec.dur) + ' de jogo' : '');
+    x.fillText(info, 80, 1170);
+    return c;
+  }
+  async function shareRecord(rec, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      var c = await drawCard(rec);
+      var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
+      var file = new File([blob], 'placar-huron.png', { type: 'image/png' });
+      var text = 'Vitória de ' + rec.names[rec.winner] + ' · ' + rec.setHist.map(setText).join(', ');
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Placar Huron', text: text }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'placar-huron.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      toast('Imagem salva');
+    } finally { if (btn) btn.disabled = false; }
+  }
+
+  // ---------- Ações ----------
   function point(t, ev) {
     if (!state || state.winner >= 0) return;
     history.push(clone(state));
-    var res = state.mode === 'beach' ? beachPoint(state, t) : rallyPoint(state, t);
+    if (!state.startedAt) state.startedAt = now();
+    var e = playPoint(state, t);
+    if (e.kind === 'match') saveRecord(state);
     render();
     var x = ev && ev.clientX ? ev.clientX : null, y = ev && ev.clientY ? ev.clientY : null;
     var label = '+1';
-    if (state.mode === 'beach') label = res === 'game' ? 'GAME!' : (res ? 'SET!' : (state.tiebreak ? '+1' : $('score' + t).textContent));
-    if (res === 'set') label = 'SET!';
-    if (res === 'match') label = 'VITÓRIA!';
-    burst(t, x, y, label, !!res);
-    if (res === 'set') { toast('Set para ' + names[t]); buzz([30, 60, 30]); }
-    else if (res === 'match') { confetti(); buzz([40, 60, 40, 60, 80]); }
-    else buzz(res ? 30 : 15);
+    if (state.mode === 'beach' && !e.kind) label = state.tiebreak ? '+1' : $('score' + t).textContent;
+    if (e.kind === 'game') label = 'GAME!';
+    if (e.kind === 'set') label = 'SET!';
+    if (e.kind === 'match') label = 'VITÓRIA!';
+    burst(t, x, y, label, !!e.kind);
+    if (e.kind === 'set') { toast('Set para ' + names[t]); buzz([30, 60, 30]); }
+    else if (e.kind === 'match') { confetti(); buzz([40, 60, 40, 60, 80]); }
+    else buzz(e.kind ? 30 : 15);
+    if (e.side) setTimeout(function () { toast('Troca de lado', 'side', 2800); buzz([80, 80, 80]); }, e.kind === 'set' ? 1500 : 250);
+    say(callout(state, t, e));
   }
   function minus(t) {
     if (!state || state.mode === 'beach' || state.scores[t] === 0 || state.winner >= 0) return;
     history.push(clone(state)); state.scores[t]--; render(); burst(t, null, null, '−1'); buzz();
   }
-  function clearFx() { $('confetti').innerHTML = ''; document.querySelectorAll('.toast').forEach(function (e) { e.remove(); }); }
-  function undo() { if (history.length) { state = history.pop(); clearFx(); buzz(); render(); } }
-  function restart() { if (!state) return; clearFx(); history.push(clone(state)); state = fresh(state); buzz(); render(); }
+  function undo() {
+    if (!history.length) return;
+    if (state && state.winner >= 0) dropRecord(state.id);
+    state = history.pop(); clearFx(); buzz(); render();
+    say('Desfeito. ' + (state.mode === 'beach' ? '' : state.scores[0] + ' a ' + state.scores[1]));
+  }
+  function restart() {
+    if (!state) return;
+    clearFx(); history.push(clone(state));
+    var c = clone(state); state = fresh(c); buzz(); render();
+  }
 
   teams.forEach(function (team) {
     var t = +team.dataset.t;
     team.querySelector('.tap').addEventListener('click', function (e) { point(t, e); });
     team.querySelector('.minus').addEventListener('click', function () { minus(t); });
-    team.querySelector('.name').addEventListener('input', function (e) { names[t] = e.target.value; save(); if (state && state.winner >= 0) render(); });
+    team.querySelector('.name').addEventListener('input', function (e) { names[t] = e.target.value; save(); });
   });
   $('undo').onclick = undo; $('winUndo').onclick = undo;
   $('reset').onclick = restart; $('winNew').onclick = restart;
+  $('winShare').onclick = function () { if (state && state.winner >= 0) shareRecord(recordFrom(state), $('winShare')); };
+  $('voiceBtn').onclick = function () { setVoice(!voiceOn); if (voiceOn) say('Placar falado ligado'); };
 
-  // ---- Fluxo de telas ----
-  function showPick() { $('resume').hidden = !state; $('cfg').hidden = true; $('pick').hidden = false; }
-  $('home1').onclick = showPick; $('home2').onclick = showPick;
-  $('resume').onclick = function () { $('pick').hidden = true; render(); };
-  $('back').onclick = showPick;
-
-  function setBestOf(v) {
-    cfg.bestOf = v;
-    document.querySelectorAll('#fmt button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.sets === v)); });
+  // Tempo técnico
+  var toEnd = 0, toTimer = null;
+  function toTick() {
+    var left = Math.max(0, Math.ceil((toEnd - now()) / 1000));
+    $('toNum').textContent = left;
+    $('toCard').classList.toggle('ending', left <= 5);
+    if (left <= 0) { clearInterval(toTimer); toTimer = null; buzz([200, 100, 200]); say('Fim do tempo'); setTimeout(closeTo, 1200); }
   }
-  function setTarget(v) {
-    cfg.target = v; $('target').value = v; $('tErr').hidden = true;
-    document.querySelectorAll('#chips button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === v)); });
+  function closeTo() { clearInterval(toTimer); toTimer = null; $('to').hidden = true; }
+  $('timeoutBtn').onclick = function () { toEnd = now() + 30000; $('to').hidden = false; toTick(); clearInterval(toTimer); toTimer = setInterval(toTick, 250); say('Tempo técnico'); };
+  $('toAdd').onclick = function () { toEnd += 30000; toTick(); };
+  $('toEnd').onclick = closeTo;
+
+  // ---------- Telas ----------
+  function showOnly(id) { ['pick', 'cfg', 'hist'].forEach(function (k) { $(k).hidden = k !== id; }); }
+  function showPick() {
+    $('resume').hidden = !state || state.winner >= 0;
+    $('links').classList.toggle('one', $('resume').hidden);
+    showOnly('pick');
+  }
+  $('home1').onclick = showPick; $('home2').onclick = showPick;
+  $('resume').onclick = function () { showOnly(''); render(); };
+  $('back').onclick = showPick;
+  $('openHist').onclick = function () { renderHist(); showOnly('hist'); };
+  $('histBack').onclick = showPick;
+  var clearArm = 0;
+  $('clearHist').onclick = function () {
+    if (now() - clearArm > 3000) { clearArm = now(); $('clearHist').textContent = 'Toque de novo para apagar tudo'; setTimeout(function () { $('clearHist').textContent = 'Apagar histórico'; }, 3000); return; }
+    records = []; store(HKEY, records); clearArm = 0; $('clearHist').textContent = 'Apagar histórico'; renderHist();
+  };
+
+  function press(sel, attr, val) {
+    document.querySelectorAll(sel + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))); });
+  }
+  function num(id) { var v = parseInt($(id).value, 10); return isNaN(v) ? null : v; }
+  function syncChips() { press('#chips', 'v', num('target')); }
+  function syncSrvLabels() {
+    document.querySelectorAll('#srv button').forEach(function (b) { b.textContent = $('cfgName' + b.dataset.s).value.trim() || (b.dataset.s === '0' ? 'Time A' : 'Time B'); });
+  }
+  function syncSets() {
+    var m = cfg.mode, three = cfg.bestOf === 3;
+    $('decBox').hidden = m === 'beach' || !three;
+    $('stbBox').hidden = m !== 'beach' || !three;
+    var r = '';
+    if (m === 'beach') {
+      r = (cfg.adv ? 'No 40-40 joga-se com vantagem: é preciso ganhar 2 pontos seguidos.' : 'No 40-40 vale o ponto decisivo, sem vantagem.')
+        + ' O set vai até 6 games com 2 de diferença. No 6-6 tem tie-break até 7.'
+        + (three && cfg.stb ? ' O 3º set é um super tie-break até 10, com 2 de diferença.' : '');
+    } else r = three ? 'Quem vencer 2 sets leva a partida.' : '';
+    $('rules').textContent = r; $('rules').hidden = !r;
   }
   document.querySelectorAll('.pick').forEach(function (b) {
     b.onclick = function () {
-      var m = b.dataset.mode, p = prefs[m] || {};
-      cfg.mode = m; cfg.by2 = !!p.by2;
-      $('cfgTitle').textContent = MODES[m].name;
+      var m = b.dataset.mode, d = MODES[m], p = prefs[m] || {};
+      cfg = { mode: m, bestOf: p.bestOf || 1, target: p.target || d.target, dec: p.dec || d.dec, by2: !!p.by2,
+        side: p.side != null ? p.side : d.side, adv: !!p.adv, stb: !!p.stb, first: 0 };
+      $('cfgTitle').textContent = d.name;
       $('fTarget').hidden = m === 'beach';
-      setBestOf(p.bestOf || 1);
-      if (m !== 'beach') setTarget(p.target || MODES[m].target);
-      $('by2').checked = cfg.by2;
-      $('rules').textContent = m === 'beach'
-        ? 'No 40-40 vale o ponto decisivo, sem vantagem. O set vai até 6 games com 2 de diferença. No 6-6 tem tie-break até 7 pontos, com 2 de diferença.'
-        : 'Na melhor de 3, quem vencer 2 sets leva a partida. Todos os sets vão até o número de pontos escolhido.';
-      $('cfgName0').value = names[0]; $('cfgName1').value = names[1];
-      $('pick').hidden = true; $('cfg').hidden = false;
+      $('beachBox').hidden = m !== 'beach';
+      if (m !== 'beach') { $('target').value = cfg.target; $('dec').value = cfg.dec; $('side').value = cfg.side; $('by2').checked = cfg.by2; syncChips(); }
+      $('adv').checked = cfg.adv;
+      press('#fmt', 'sets', cfg.bestOf); press('#third', 'stb', cfg.stb ? 1 : 0); press('#srv', 's', 0);
+      $('cfgName0').value = names[0]; $('cfgName1').value = names[1]; syncSrvLabels();
+      $('voiceCfg').checked = voiceOn; $('cfgErr').hidden = true;
+      syncSets(); showOnly('cfg'); $('cfg').scrollTop = 0;
     };
   });
-  document.querySelectorAll('#fmt button').forEach(function (b) { b.onclick = function () { setBestOf(+b.dataset.sets); }; });
-  document.querySelectorAll('#chips button').forEach(function (b) { b.onclick = function () { setTarget(+b.dataset.v); }; });
-  $('tMinus').onclick = function () { setTarget(Math.max(1, (parseInt($('target').value, 10) || 1) - 1)); };
-  $('tPlus').onclick = function () { setTarget(Math.min(99, (parseInt($('target').value, 10) || 0) + 1)); };
-  $('target').addEventListener('input', function () {
-    var v = parseInt($('target').value, 10);
-    if (v >= 1 && v <= 99) setTargetSoft(v); else { cfg.target = 0; $('tErr').hidden = !$('target').value ? true : false; }
+  document.querySelectorAll('#fmt button').forEach(function (b) { b.onclick = function () { cfg.bestOf = +b.dataset.sets; press('#fmt', 'sets', cfg.bestOf); syncSets(); }; });
+  document.querySelectorAll('#third button').forEach(function (b) { b.onclick = function () { cfg.stb = b.dataset.stb === '1'; press('#third', 'stb', b.dataset.stb); syncSets(); }; });
+  document.querySelectorAll('#srv button').forEach(function (b) { b.onclick = function () { cfg.first = +b.dataset.s; press('#srv', 's', b.dataset.s); }; });
+  document.querySelectorAll('#chips button').forEach(function (b) { b.onclick = function () { $('target').value = b.dataset.v; syncChips(); }; });
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.onclick = function () {
+      var inp = $(b.dataset.step), min = +inp.min, max = +inp.max;
+      var v = (num(b.dataset.step) == null ? min : num(b.dataset.step)) + +b.dataset.d;
+      inp.value = Math.min(max, Math.max(min, v)); if (b.dataset.step === 'target') syncChips();
+    };
   });
-  function setTargetSoft(v) { cfg.target = v; $('tErr').hidden = true;
-    document.querySelectorAll('#chips button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === v)); }); }
-  $('by2').onchange = function () { cfg.by2 = $('by2').checked; };
+  $('target').addEventListener('input', syncChips);
+  $('cfgName0').addEventListener('input', syncSrvLabels); $('cfgName1').addEventListener('input', syncSrvLabels);
+  $('adv').onchange = function () { cfg.adv = $('adv').checked; syncSets(); };
+  $('voiceCfg').onchange = function () { setVoice($('voiceCfg').checked); };
+  function bad(msg, id) { $('cfgErr').textContent = msg; $('cfgErr').hidden = false; if (id) $(id).focus(); return false; }
   $('start').onclick = function () {
     if (cfg.mode !== 'beach') {
-      var v = parseInt($('target').value, 10);
-      if (!(v >= 1 && v <= 99)) { $('tErr').hidden = false; $('target').focus(); return; }
-      cfg.target = v;
+      var t = num('target'), d = num('dec'), sd = num('side');
+      if (t == null || t < 1 || t > 99) return bad('Pontos para vencer: digite um número de 1 a 99.', 'target');
+      if (cfg.bestOf === 3 && (d == null || d < 1 || d > 99)) return bad('3º set: digite um número de 1 a 99.', 'dec');
+      if (sd == null || sd < 0 || sd > 50) return bad('Troca de lado: digite um número de 0 a 50.', 'side');
+      cfg.target = t; cfg.dec = cfg.bestOf === 3 ? d : t; cfg.side = sd; cfg.by2 = $('by2').checked;
     }
     names = [$('cfgName0').value.trim() || 'Time A', $('cfgName1').value.trim() || 'Time B'];
-    prefs[cfg.mode] = { bestOf: cfg.bestOf, target: cfg.target, by2: cfg.by2 };
-    state = fresh(cfg); history = [];
-    $('cfg').hidden = true; render();
+    prefs[cfg.mode] = { bestOf: cfg.bestOf, target: cfg.target, dec: cfg.dec, by2: cfg.by2, side: cfg.side, adv: cfg.adv, stb: cfg.stb };
+    state = fresh(cfg); history = []; lastServer = -1;
+    showOnly(''); render();
+    say('Começou. Saque de ' + names[cfg.first]);
   };
 
+  setVoice(voiceOn);
+  if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
+  else { $('voiceBtn').hidden = true; $('voiceCfg').closest('label').hidden = true; }
   showPick();
-  function wake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+
+  var lock = null;
+  function wake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} }
   wake(); document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+
+  // Expõe as regras para testes automatizados.
+  window.__placar = { fresh: fresh, playPoint: playPoint, serverNow: serverNow, pressure: pressure, beachLabels: beachLabels };
 })();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
