@@ -1,5 +1,5 @@
 // Placar Huron Areia: funciona sem internet depois da primeira visita.
-const CACHE = 'placar-huron-areia-v8';
+const CACHE = 'placar-huron-areia-v9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
