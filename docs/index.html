@@ -68,7 +68,10 @@ header { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .badge.hot { background: var(--yellow); color: var(--ink); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.clock { font: 600 .95rem var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; opacity: .9; display: flex; align-items: center; gap: 4px; }
+.clock { font: 700 1.15rem var(--display); letter-spacing: .05em; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px;
+  background: var(--white); color: var(--green-deep); border-radius: 10px; height: 34px; padding: 0 10px; box-sizing: border-box; }
+.clock svg { width: 16px; height: 16px; }
+.clock.stopped { background: rgba(255,255,255,.16); color: var(--white); }
 .tool { border: 0; border-radius: 10px; height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 5px; cursor: pointer;
   background: rgba(255,255,255,.16); color: var(--white); font: 700 .78rem var(--body); }
 .tool[aria-pressed="true"] { background: var(--white); color: var(--green-deep); }
@@ -82,6 +85,8 @@ header { display: flex; align-items: center; gap: 8px; min-width: 0; }
   box-shadow: 0 6px 20px rgba(0,0,0,.18);
 }
 .team.b { --bg: var(--navy); --fg: var(--white); }
+.team.a { order: 1; } .team.b { order: 2; }
+.app.swapped .team.a { order: 3; }
 .tap { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .tap:focus-visible { outline: 4px solid var(--fg); outline-offset: -10px; border-radius: 22px; }
 .score { font: 700 clamp(6rem, 30vmin, 16rem)/1 var(--display); font-variant-numeric: tabular-nums; display: inline-block; }
@@ -126,8 +131,9 @@ header { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .toast { position: fixed; left: 50%; top: 42%; z-index: 22; transform: translate(-50%, -50%); background: var(--white); color: var(--green-deep);
   font: 700 1.6rem var(--display); letter-spacing: .05em; text-transform: uppercase; padding: 14px 24px; border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: toast var(--dur, 1.6s) ease-out forwards; pointer-events: none; text-align: center; max-width: 80vw; }
-.toast.side { background: var(--yellow); color: var(--ink); font-size: 2rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.toast.side svg { width: 46px; height: 46px; }
+.toast.side { white-space: nowrap; max-width: none; background: var(--green); color: var(--white); border: 3px solid var(--white); font-size: 1.5rem; display: flex; align-items: center; gap: 10px; padding: 12px 20px; }
+.toast.side svg { width: 30px; height: 30px; }
+.team.moving { z-index: 5; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 20% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- Telas ---------- */
@@ -373,7 +379,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     <span class="badge hot" id="flag" hidden></span>
     <span class="sets" id="setHist"></span>
     <div class="tools">
-      <span class="clock" title="Tempo de jogo"><span id="clock">0:00</span></span>
+      <span class="clock" id="clockBox" title="Tempo de jogo"><svg aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">0:00</span></span>
       <button class="tool" id="timeoutBtn" aria-label="Tempo técnico"><svg><use href="#i-clock"/></svg><span class="tl">Tempo</span></button>
       <button class="tool" id="voiceBtn" aria-label="Falar o placar" aria-pressed="false"><svg><use href="#i-mute" id="voiceIcon"/></svg></button>
     </div>
@@ -562,7 +568,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
       mode: c.mode, bestOf: c.bestOf, target: c.target || 0, dec: c.dec || 0, by2: !!c.by2, side: c.side || 0,
       adv: !!c.adv, stb: !!c.stb, first: c.first || 0,
       scores: [0, 0], points: [0, 0], games: [0, 0], sets: [0, 0], setHist: [],
-      tiebreak: '', server: c.first || 0, tbFirst: 0, winner: -1, startedAt: 0, endedAt: 0
+      tiebreak: '', server: c.first || 0, tbFirst: 0, winner: -1, startedAt: now(), endedAt: 0, touched: false, swapped: false
     };
   }
   function needed(s) { return Math.ceil(s.bestOf / 2); }
@@ -699,7 +705,8 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     if (!state) return;
     var s = state, beach = s.mode === 'beach', multi = s.bestOf > 1;
     $('modeLabel').textContent = modeLine(s);
-    var labels = beach ? beachLabels(s) : null, srv = serverNow(s), started = s.startedAt > 0;
+    var labels = beach ? beachLabels(s) : null, srv = serverNow(s), started = !!s.touched;
+    applySwap(s);
     for (var i = 0; i < 2; i++) {
       var n = $('name' + i); if (document.activeElement !== n) n.value = names[i];
       teams[i].querySelector('.tally').hidden = !(beach || multi);
@@ -738,8 +745,34 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     if (!state) return;
     var ms = state.startedAt ? (state.endedAt || now()) - state.startedAt : 0;
     $('clock').textContent = fmtDur(ms);
+    $('clockBox').classList.toggle('stopped', state.winner >= 0);
   }
   setInterval(tick, 1000);
+
+  // Troca de lado: os painéis trocam de posição com animação (FLIP).
+  var shownSwap = null;
+  function applySwap(s) {
+    var want = !!s.swapped, app = $('app');
+    if (shownSwap === null || $('app').offsetParent === null) { app.classList.toggle('swapped', want); shownSwap = want; return; }
+    if (shownSwap === want) return;
+    shownSwap = want;
+    var before = [teams[0].getBoundingClientRect(), teams[1].getBoundingClientRect()];
+    app.classList.toggle('swapped', want);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    teams.forEach(function (el, i) {
+      var after = el.getBoundingClientRect();
+      var dx = before[i].left - after.left, dy = before[i].top - after.top;
+      el.style.transition = 'none';
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      el.classList.add('moving');
+    });
+    void app.offsetWidth;
+    teams.forEach(function (el, i) {
+      el.style.transition = 'transform .75s cubic-bezier(.65,0,.35,1)';
+      el.style.transform = i === 0 ? 'translate(0,0) scale(1)' : 'translate(0,0)';
+      el.addEventListener('transitionend', function done() { el.style.transition = ''; el.style.transform = ''; el.classList.remove('moving'); el.removeEventListener('transitionend', done); });
+    });
+  }
 
   // ---------- Voz ----------
   function say(text) {
@@ -911,6 +944,7 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     if (!state || state.winner >= 0) return;
     history.push(clone(state));
     if (!state.startedAt) state.startedAt = now();
+    state.touched = true;
     var e = playPoint(state, t);
     if (e.kind === 'match') saveRecord(state);
     render();
@@ -924,7 +958,11 @@ table.res tr.win td.n::after { content: " ✓"; color: var(--green); }
     if (e.kind === 'set') { toast('Set para ' + names[t]); buzz([30, 60, 30]); }
     else if (e.kind === 'match') { confetti(); buzz([40, 60, 40, 60, 80]); }
     else buzz(e.kind ? 30 : 15);
-    if (e.side) setTimeout(function () { toast('Troca de lado', 'side', 2800); buzz([80, 80, 80]); }, e.kind === 'set' ? 1500 : 250);
+    if (e.side) setTimeout(function () {
+      if (!state || state.winner >= 0) return;
+      toast('Troca de lado', 'side', 2200); buzz([80, 80, 80]);
+      state.swapped = !state.swapped; render();
+    }, e.kind === 'set' ? 1500 : 450);
     say(callout(state, t, e));
   }
   function minus(t) {
