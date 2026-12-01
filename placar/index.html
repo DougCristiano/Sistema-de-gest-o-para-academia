@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Placar Dois Times</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#12141a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@500;600&display=swap">
+<style>
+/* Layout: duas metades de placar (empilhadas no retrato, lado a lado na paisagem) com barra de ações embaixo */
+:root {
+  --bg: #12141a;
+  --panel: #1b1e27;
+  --fg: #eef0f5;
+  --muted: #8a90a2;
+  --a: #ff8a3d;
+  --b: #4aa3ff;
+  --line: #2a2e3a;
+  --display: "Oswald", "Arial Narrow", Impact, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body);
+  margin: 0; overflow: hidden; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.app {
+  height: 100%; display: grid; grid-template-rows: 1fr 1fr auto; gap: 10px;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+@media (orientation: landscape) {
+  .app { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
+  .bar { grid-column: 1 / -1; }
+}
+.team {
+  --c: var(--a);
+  position: relative; min-height: 0; min-width: 0;
+  background: var(--panel); border-radius: 18px;
+  border-top: 6px solid var(--c);
+  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+}
+.team.b { --c: var(--b); }
+.name {
+  font: 600 1.05rem var(--body); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--c); background: transparent; border: 0; text-align: center;
+  padding: 12px 12px 0; width: 100%; box-sizing: border-box; outline: none;
+  user-select: text; -webkit-user-select: text;
+}
+.name:focus { text-decoration: underline; text-underline-offset: 4px; }
+.score {
+  font: 700 clamp(5rem, 24vmin, 14rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  display: grid; place-items: center; cursor: pointer; border: 0;
+  background: transparent; color: var(--fg); min-height: 0;
+}
+.score:focus-visible { outline: 3px solid var(--c); outline-offset: -8px; border-radius: 14px; }
+.score.bump { animation: bump .18s ease-out; }
+@keyframes bump { 50% { transform: scale(1.08); color: var(--c); } }
+.lead { position: absolute; top: 14px; right: 14px; font: 600 .7rem var(--body);
+  letter-spacing: .1em; text-transform: uppercase; color: var(--bg); background: var(--c);
+  padding: 3px 8px; border-radius: 99px; }
+.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px 12px; }
+.btn {
+  font: 700 1.35rem var(--display); color: var(--fg); background: var(--line);
+  border: 0; border-radius: 12px; padding: 14px 0; cursor: pointer;
+}
+.btn.plus { background: var(--c); color: #12141a; }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.bar { display: flex; gap: 8px; align-items: center; }
+.bar .btn { font: 600 .95rem var(--body); padding: 12px 14px; flex: 1; }
+.hint { color: var(--muted); font-size: .75rem; text-align: center; }
+.confirm { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 16px; z-index: 20; }
+.card { background: var(--panel); border-radius: 18px; padding: 22px; width: min(340px, 100%); box-sizing: border-box; display: grid; gap: 16px; text-align: center; }
+.card p { margin: 0; font-size: 1.05rem; }
+.card .row { display: flex; gap: 8px; }
+.card .btn { flex: 1; font: 600 1rem var(--body); }
+.card .danger { background: #e0484f; }
+@media (prefers-reduced-motion: reduce) { .score.bump { animation: none; } .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <section class="team a" data-t="0">
+    <input class="name" id="name0" maxlength="20" aria-label="Nome do time 1" value="Time A">
+    <button class="score" id="score0" aria-label="Somar 1 ponto ao time 1">0</button>
+    <div class="controls">
+      <button class="btn" data-d="-1">−1</button>
+      <button class="btn plus" data-d="1">+1</button>
+      <button class="btn plus" data-d="2">+2</button>
+      <button class="btn plus" data-d="3">+3</button>
+    </div>
+    <span class="lead" hidden>Vencendo</span>
+  </section>
+  <section class="team b" data-t="1">
+    <input class="name" id="name1" maxlength="20" aria-label="Nome do time 2" value="Time B">
+    <button class="score" id="score1" aria-label="Somar 1 ponto ao time 2">0</button>
+    <div class="controls">
+      <button class="btn" data-d="-1">−1</button>
+      <button class="btn plus" data-d="1">+1</button>
+      <button class="btn plus" data-d="2">+2</button>
+      <button class="btn plus" data-d="3">+3</button>
+    </div>
+    <span class="lead" hidden>Vencendo</span>
+  </section>
+  <div class="bar">
+    <button class="btn" id="undo">Desfazer</button>
+    <button class="btn" id="swap">Trocar</button>
+    <button class="btn" id="reset">Zerar</button>
+  </div>
+</div>
+
+<div class="confirm" id="confirm" hidden>
+  <div class="card">
+    <p>Zerar o placar dos dois times?</p>
+    <div class="row">
+      <button class="btn" id="no">Cancelar</button>
+      <button class="btn danger" id="yes">Zerar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'placar-dois-times';
+  var state = { names: ['Time A', 'Time B'], scores: [0, 0] };
+  var history = [];
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.scores) state = s; } catch (e) {}
+
+  var teams = document.querySelectorAll('.team');
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function render() {
+    for (var i = 0; i < 2; i++) {
+      document.getElementById('score' + i).textContent = state.scores[i];
+      var n = document.getElementById('name' + i);
+      if (document.activeElement !== n) n.value = state.names[i];
+      teams[i].querySelector('.lead').hidden = !(state.scores[i] > state.scores[1 - i]);
+    }
+    document.getElementById('undo').disabled = !history.length;
+    save();
+  }
+  function add(t, d) {
+    var v = Math.max(0, state.scores[t] + d);
+    if (v === state.scores[t]) return;
+    history.push(state.scores.slice());
+    state.scores[t] = v;
+    var el = document.getElementById('score' + t);
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+    render();
+  }
+  teams.forEach(function (team) {
+    var t = +team.dataset.t;
+    team.querySelector('.score').addEventListener('click', function () { add(t, 1); });
+    team.querySelectorAll('[data-d]').forEach(function (b) {
+      b.addEventListener('click', function () { add(t, +b.dataset.d); });
+    });
+    team.querySelector('.name').addEventListener('input', function (e) {
+      state.names[t] = e.target.value; save();
+    });
+  });
+  document.getElementById('undo').onclick = function () {
+    if (history.length) { state.scores = history.pop(); render(); }
+  };
+  document.getElementById('swap').onclick = function () {
+    state.names.reverse(); state.scores.reverse();
+    history = history.map(function (h) { return h.slice().reverse(); });
+    render();
+  };
+  var confirmBox = document.getElementById('confirm');
+  document.getElementById('reset').onclick = function () { confirmBox.hidden = false; };
+  document.getElementById('no').onclick = function () { confirmBox.hidden = true; };
+  document.getElementById('yes').onclick = function () {
+    history.push(state.scores.slice()); state.scores = [0, 0];
+    confirmBox.hidden = true; render();
+  };
+  // Mantém a tela ligada durante o jogo, quando permitido
+  function wake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+  wake(); document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  render();
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
