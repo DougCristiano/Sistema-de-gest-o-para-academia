@@ -133,7 +133,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--white); out
 .field { display: grid; gap: 6px; background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px 14px; }
 .field > label:not(.check), .field > .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.names input { min-width: 0; border-radius: 10px; border: 0; padding: 12px; font-weight: 700; font-size: 1rem; }
+.field.wide > .lbl { text-align: center; }
+.names input { text-align: center; min-width: 0; border-radius: 10px; border: 0; padding: 12px; font-weight: 700; font-size: 1rem; }
 .names input.a { background: var(--yellow); color: var(--ink); }
 .names input.b { background: var(--navy); color: var(--white); }
 .target { display: flex; align-items: center; justify-content: center; gap: 10px; }
