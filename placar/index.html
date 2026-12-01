@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<title>Placar Dois Times</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Placar Huron</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#12141a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@500;600&display=swap">
+<meta name="theme-color" content="#005a36">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@500;600;700&display=swap">
 <style>
-/* Layout: duas metades de placar (empilhadas no retrato, lado a lado na paisagem) com barra de ações embaixo */
+/* Layout: cabeçalho Huron com Reiniciar; dois painéis de time (empilhados no retrato, lado a lado na paisagem). Cores tiradas da logo Huron. */
 :root {
-  --bg: #12141a;
-  --panel: #1b1e27;
-  --fg: #eef0f5;
-  --muted: #8a90a2;
-  --a: #ff8a3d;
-  --b: #4aa3ff;
-  --line: #2a2e3a;
+  --green: #007546;
+  --green-deep: #004d2e;
+  --yellow: #f4ab1c;
+  --navy: #002385;
+  --ink: #0f1a2e;
+  --white: #ffffff;
   --display: "Oswald", "Arial Narrow", Impact, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -27,165 +26,129 @@
 html, body { height: 100%; }
 [hidden] { display: none !important; }
 body {
-  background: var(--bg); color: var(--fg); font-family: var(--body);
-  margin: 0; overflow: hidden; -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  margin: 0; overflow: hidden; color: var(--white); font-family: var(--body);
+  background: linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%) var(--green-deep);
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
 }
 .app {
-  height: 100%; display: grid; grid-template-rows: 1fr 1fr auto; gap: 10px;
+  height: 100%; box-sizing: border-box; display: grid; gap: 10px;
+  grid-template-rows: auto 1fr 1fr;
   padding-block: 10px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  box-sizing: border-box;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
 }
 @media (orientation: landscape) {
-  .app { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
-  .bar { grid-column: 1 / -1; }
+  .app { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+  header { grid-column: 1 / -1; }
 }
+header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--white); padding: 3px; box-sizing: border-box; flex: none; }
+.brand { flex: 1; min-width: 0; line-height: 1.1; }
+.brand b { display: block; font: 700 1.15rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.brand span { font-size: .72rem; opacity: .8; letter-spacing: .04em; }
+.hbtn {
+  font: 700 .9rem var(--body); border: 0; border-radius: 12px; padding: 11px 14px; cursor: pointer;
+  background: rgba(255,255,255,.16); color: var(--white);
+}
+.hbtn.reset { background: var(--white); color: var(--green-deep); }
+.hbtn:disabled { opacity: .4; }
+.hbtn:active { transform: scale(.96); }
+.hbtn:focus-visible, .minus:focus-visible, .name:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+
 .team {
-  --c: var(--a);
-  position: relative; min-height: 0; min-width: 0;
-  background: var(--panel); border-radius: 18px;
-  border-top: 6px solid var(--c);
-  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  --bg: var(--yellow); --fg: var(--ink);
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  border-radius: 22px; background: var(--bg); color: var(--fg);
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
 }
-.team.b { --c: var(--b); }
+.team.b { --bg: var(--navy); --fg: var(--white); }
+.tap {
+  position: absolute; inset: 0; width: 100%; border: 0; background: transparent; color: inherit;
+  cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.tap:focus-visible { outline: 4px solid var(--fg); outline-offset: -10px; border-radius: 22px; }
+.score { font: 700 clamp(6rem, 30vmin, 16rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+.plus-hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .55; pointer-events: none; }
 .name {
-  font: 600 1.05rem var(--body); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--c); background: transparent; border: 0; text-align: center;
-  padding: 12px 12px 0; width: 100%; box-sizing: border-box; outline: none;
-  user-select: text; -webkit-user-select: text;
+  position: absolute; top: 12px; left: 14px; right: 80px; z-index: 1;
+  font: 700 1rem var(--body); letter-spacing: .06em; text-transform: uppercase;
+  color: inherit; background: transparent; border: 0; padding: 4px 2px; outline: none;
+  user-select: text; -webkit-user-select: text; min-width: 0;
 }
-.name:focus { text-decoration: underline; text-underline-offset: 4px; }
-.score {
-  font: 700 clamp(5rem, 24vmin, 14rem)/1 var(--display);
-  font-variant-numeric: tabular-nums;
-  display: grid; place-items: center; cursor: pointer; border: 0;
-  background: transparent; color: var(--fg); min-height: 0;
+.minus {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  width: 56px; height: 44px; border-radius: 12px; border: 2px solid currentColor;
+  background: transparent; color: inherit; font: 700 1.2rem var(--display); cursor: pointer; opacity: .7;
 }
-.score:focus-visible { outline: 3px solid var(--c); outline-offset: -8px; border-radius: 14px; }
-.score.bump { animation: bump .18s ease-out; }
-@keyframes bump { 50% { transform: scale(1.08); color: var(--c); } }
-.lead { position: absolute; top: 14px; right: 14px; font: 600 .7rem var(--body);
-  letter-spacing: .1em; text-transform: uppercase; color: var(--bg); background: var(--c);
-  padding: 3px 8px; border-radius: 99px; }
-.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 12px 12px; }
-.btn {
-  font: 700 1.35rem var(--display); color: var(--fg); background: var(--line);
-  border: 0; border-radius: 12px; padding: 14px 0; cursor: pointer;
-}
-.btn.plus { background: var(--c); color: #12141a; }
-.btn:active { transform: scale(.96); }
-.btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
-.bar { display: flex; gap: 8px; align-items: center; }
-.bar .btn { font: 600 .95rem var(--body); padding: 12px 14px; flex: 1; }
-.hint { color: var(--muted); font-size: .75rem; text-align: center; }
-.confirm { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 16px; z-index: 20; }
-.card { background: var(--panel); border-radius: 18px; padding: 22px; width: min(340px, 100%); box-sizing: border-box; display: grid; gap: 16px; text-align: center; }
-.card p { margin: 0; font-size: 1.05rem; }
-.card .row { display: flex; gap: 8px; }
-.card .btn { flex: 1; font: 600 1rem var(--body); }
-.card .danger { background: #e0484f; }
-@media (prefers-reduced-motion: reduce) { .score.bump { animation: none; } .btn:active { transform: none; } }
+.minus:active { opacity: 1; }
+.team.flash { animation: flash .22s ease-out; }
+@keyframes flash { 40% { filter: brightness(1.18); transform: scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .team.flash { animation: none; } .hbtn:active { transform: none; } }
 </style>
 </head>
 <body>
 
 <div class="app">
+  <header>
+    <img class="logo" alt="Huron" src="data:image/png;base64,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">
+    <div class="brand"><b>Huron</b><span>Placar</span></div>
+    <button class="hbtn" id="undo">Desfazer</button>
+    <button class="hbtn reset" id="reset">Reiniciar</button>
+  </header>
   <section class="team a" data-t="0">
-    <input class="name" id="name0" maxlength="20" aria-label="Nome do time 1" value="Time A">
-    <button class="score" id="score0" aria-label="Somar 1 ponto ao time 1">0</button>
-    <div class="controls">
-      <button class="btn" data-d="-1">−1</button>
-      <button class="btn plus" data-d="1">+1</button>
-      <button class="btn plus" data-d="2">+2</button>
-      <button class="btn plus" data-d="3">+3</button>
-    </div>
-    <span class="lead" hidden>Vencendo</span>
+    <input class="name" id="name0" maxlength="18" aria-label="Nome do time 1" value="Time A">
+    <button class="minus" aria-label="Tirar 1 ponto do time 1">−1</button>
+    <button class="tap" aria-label="Somar 1 ponto ao time 1"><span class="score" id="score0">0</span></button>
+    <div class="plus-hint">Toque para +1</div>
   </section>
   <section class="team b" data-t="1">
-    <input class="name" id="name1" maxlength="20" aria-label="Nome do time 2" value="Time B">
-    <button class="score" id="score1" aria-label="Somar 1 ponto ao time 2">0</button>
-    <div class="controls">
-      <button class="btn" data-d="-1">−1</button>
-      <button class="btn plus" data-d="1">+1</button>
-      <button class="btn plus" data-d="2">+2</button>
-      <button class="btn plus" data-d="3">+3</button>
-    </div>
-    <span class="lead" hidden>Vencendo</span>
+    <input class="name" id="name1" maxlength="18" aria-label="Nome do time 2" value="Time B">
+    <button class="minus" aria-label="Tirar 1 ponto do time 2">−1</button>
+    <button class="tap" aria-label="Somar 1 ponto ao time 2"><span class="score" id="score1">0</span></button>
+    <div class="plus-hint">Toque para +1</div>
   </section>
-  <div class="bar">
-    <button class="btn" id="undo">Desfazer</button>
-    <button class="btn" id="swap">Trocar</button>
-    <button class="btn" id="reset">Zerar</button>
-  </div>
-</div>
-
-<div class="confirm" id="confirm" hidden>
-  <div class="card">
-    <p>Zerar o placar dos dois times?</p>
-    <div class="row">
-      <button class="btn" id="no">Cancelar</button>
-      <button class="btn danger" id="yes">Zerar</button>
-    </div>
-  </div>
 </div>
 
 <script>
 (function () {
-  var KEY = 'placar-dois-times';
+  var KEY = 'placar-huron';
   var state = { names: ['Time A', 'Time B'], scores: [0, 0] };
   var history = [];
-  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.scores) state = s; } catch (e) {}
-
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.scores && s.names) state = s; } catch (e) {}
   var teams = document.querySelectorAll('.team');
+  var undoBtn = document.getElementById('undo');
+
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function render() {
     for (var i = 0; i < 2; i++) {
       document.getElementById('score' + i).textContent = state.scores[i];
       var n = document.getElementById('name' + i);
       if (document.activeElement !== n) n.value = state.names[i];
-      teams[i].querySelector('.lead').hidden = !(state.scores[i] > state.scores[1 - i]);
     }
-    document.getElementById('undo').disabled = !history.length;
+    undoBtn.disabled = !history.length;
     save();
   }
-  function add(t, d) {
+  function buzz() { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+  function change(t, d) {
     var v = Math.max(0, state.scores[t] + d);
     if (v === state.scores[t]) return;
     history.push(state.scores.slice());
     state.scores[t] = v;
-    var el = document.getElementById('score' + t);
-    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-    if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
-    render();
+    teams[t].classList.remove('flash'); void teams[t].offsetWidth; teams[t].classList.add('flash');
+    buzz(); render();
   }
   teams.forEach(function (team) {
     var t = +team.dataset.t;
-    team.querySelector('.score').addEventListener('click', function () { add(t, 1); });
-    team.querySelectorAll('[data-d]').forEach(function (b) {
-      b.addEventListener('click', function () { add(t, +b.dataset.d); });
-    });
-    team.querySelector('.name').addEventListener('input', function (e) {
-      state.names[t] = e.target.value; save();
-    });
+    team.querySelector('.tap').addEventListener('click', function () { change(t, 1); });
+    team.querySelector('.minus').addEventListener('click', function () { change(t, -1); });
+    team.querySelector('.name').addEventListener('input', function (e) { state.names[t] = e.target.value; save(); });
   });
-  document.getElementById('undo').onclick = function () {
-    if (history.length) { state.scores = history.pop(); render(); }
+  undoBtn.onclick = function () { if (history.length) { state.scores = history.pop(); buzz(); render(); } };
+  document.getElementById('reset').onclick = function () {
+    if (!state.scores[0] && !state.scores[1]) return;
+    history.push(state.scores.slice()); state.scores = [0, 0]; buzz(); render();
   };
-  document.getElementById('swap').onclick = function () {
-    state.names.reverse(); state.scores.reverse();
-    history = history.map(function (h) { return h.slice().reverse(); });
-    render();
-  };
-  var confirmBox = document.getElementById('confirm');
-  document.getElementById('reset').onclick = function () { confirmBox.hidden = false; };
-  document.getElementById('no').onclick = function () { confirmBox.hidden = true; };
-  document.getElementById('yes').onclick = function () {
-    history.push(state.scores.slice()); state.scores = [0, 0];
-    confirmBox.hidden = true; render();
-  };
-  // Mantém a tela ligada durante o jogo, quando permitido
   function wake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
   wake(); document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   render();
